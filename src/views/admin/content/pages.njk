@@ -1,0 +1,9 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Pages</h1><p>Every page on the website is built from blocks you can edit, reorder, hide or duplicate.</p></div>
+  <form method="post" action="/admin/pages/new" class="flex"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="text" name="title" placeholder="New page title" required style="width:220px;min-height:38px"><input type="text" name="slug" placeholder="url-slug (optional)" style="width:180px;min-height:38px"><button class="btn btn-primary btn-sm">Create page</button></form></div>
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t"><thead><tr><th>Page</th><th>URL</th><th>Blocks</th><th>Status</th><th>Last edited</th><th></th></tr></thead><tbody>
+{% for p in pages %}<tr><td><a href="/admin/pages/{{ p.id }}">{{ p.title }}</a></td><td class="small"><a href="/{{ p.slug }}" target="_blank" style="font-weight:400">/{{ p.slug }}</a></td><td>{{ p.blocks }}</td><td>{{ chip('approved' if p.status == 'published' else 'pending', p.status) }}</td><td class="small muted">{{ (p.updated_at or p.created_at) | ago }}{% if p.editor %} · {{ p.editor }}{% endif %}</td><td style="text-align:right"><a class="btn btn-ghost btn-xs" href="/admin/pages/{{ p.id }}">Edit</a></td></tr>{% endfor %}
+</tbody></table></div>
+<p class="small muted mt-2">Products, room pages, passes, reviews and portfolio stories are managed under Catalog and Website in the sidebar — they flow into these pages automatically.</p>
+{% endblock %}

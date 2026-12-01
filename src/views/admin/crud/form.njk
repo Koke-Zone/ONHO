@@ -1,0 +1,15 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ title }}{% if row and (row.name or row.title or row.author or row.event) %}: {{ row.name or row.title or row.author or row.event }}{% endif %}</h1><p><a href="/admin/{{ key }}">← {{ r.label }}</a>{% if viewUrl %} · <a href="{{ viewUrl }}" target="_blank">View on site ↗</a>{% endif %}</p></div></div>
+<form method="post" action="/admin/{{ key }}/{{ 'new' if isNew else row.id }}" class="a-card" style="max-width:980px">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  {% set jeFields = r.fields %}{% set jeValue = data %}{% set jeLookups = lk %}{% include "admin/_je.njk" %}
+  <div class="sticky-save"><button class="btn btn-primary">Save {{ r.singular | lower }}</button><a class="btn btn-ghost" href="/admin/{{ key }}">Cancel</a>
+    {% if key == 'templates' and not isNew %}<span class="small muted">Variables: {% raw %}{{first_name}} {{booking_ref}} {{space_name}} {{booking_when}} {{booking_date}} {{booking_time}} {{order_number}} {{order_total}} {{mailbox_number}} {{site_phone}} {{portal_url}} {{book_url}} {{review_url}}{% endraw %}</span>{% endif %}</div>
+</form>
+{% if key == 'templates' and not isNew %}
+<form method="post" action="/admin/notifications/test" class="a-card flex" style="max-width:980px"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="template_id" value="{{ row.id }}"><strong>Send a test</strong>
+  {% if row.channel == 'sms' %}<input type="tel" name="phone" placeholder="+1 212 555 0100" value="{{ admin.phone }}" style="width:auto">{% else %}<input type="email" name="email" value="{{ admin.email }}" style="width:auto">{% endif %}<button class="btn btn-ghost btn-sm">Send test</button></form>
+{% endif %}
+{% if not isNew and can(admin, 'owner') %}<form method="post" action="/admin/{{ key }}/{{ row.id }}/delete" class="a-card" style="max-width:980px" data-confirm="Delete permanently? If it’s used by orders or bookings, deactivate it instead."><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-sm" style="color:var(--err)">Delete {{ r.singular | lower }}</button></form>{% endif %}
+{% endblock %}

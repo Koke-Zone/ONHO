@@ -1,0 +1,29 @@
+<section class="section tone-cream">
+  <div class="container" {% if b.groups.length > 1 %}data-tabs{% endif %}>
+    {% set headClass = '' %}{% include "blocks/_head.njk" %}
+    {% if b.groups.length > 1 %}<div class="pills mb-3" role="tablist">{% for g in b.groups %}<button type="button" class="pill" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="pc-{{ b.id }}-{{ loop.index }}">{{ g.label }}</button>{% endfor %}</div>{% endif %}
+    {% for g in b.groups %}
+    <div class="tab-panel" role="tabpanel" id="pc-{{ b.id }}-{{ loop.index }}" {% if not loop.first and b.groups.length > 1 %}hidden{% endif %}>
+      <div class="pass-grid">
+        {% for p in g.plans %}
+        {% set per = p.price / p.units %}
+        <div class="pass {% if p.badge == 'Best Value' %}featured{% endif %}">
+          {% if p.badge %}<span class="badge">{{ p.badge }}</span>{% endif %}
+          <span class="pname">{{ p.name }}</span>
+          <span class="per">{{ per | moneyPlain }}<small> / {{ 'hour' if p.unit == 'hour' else 'day' }}</small></span>
+          <span class="total">{% if p.is_pay_as_you_go %}{{ p.price | moneyPlain }} an hour{% else %}{{ p.price | moneyPlain }} for {{ p.units }} {{ ('Hours' if p.units > 1 else 'Hour') if p.unit == 'hour' else ('Days' if p.units > 1 else 'Day') }}{% if p.unit == 'day' %} · {{ p.hours_per_unit or 8 }} hrs/day{% endif %}{% endif %}</span>
+          {% if p.compare_at_price and p.compare_at_price > p.price %}<span class="save">Save {{ (p.compare_at_price - p.price) | moneyPlain }}</span>{% endif %}
+          <span class="desc">{{ p.tagline }}</span>
+          <form method="post" action="/cart/add" data-add-to-cart>
+            <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="type" value="plan"><input type="hidden" name="id" value="{{ p.id }}">
+            <button class="btn {{ 'btn-primary' if p.badge == 'Best Value' else 'btn-dark' }} btn-block" type="submit">Purchase</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% if d.note %}<p class="small muted mt-3">{{ d.note }}</p>{% endif %}
+    <p class="small muted">Already have a pass? <a href="/account/book">Book your space →</a></p>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Customers</h1><p>{{ rows.length }} shown</p></div><a class="btn btn-primary btn-sm" href="/admin/customers/new">New customer</a></div>
+<form class="a-filters"><input type="search" name="q" value="{{ q }}" placeholder="Name, email, phone or company" style="min-width:320px"><button class="btn btn-dark btn-sm">Search</button></form>
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t">
+  <thead><tr><th>Name</th><th>Contact</th><th>Company</th><th>Bookings</th><th>Lifetime spend</th><th>Alerts</th><th>Joined</th></tr></thead>
+  <tbody>{% for c in rows %}<tr>
+    <td><a href="/admin/customers/{{ c.id }}">{{ c.first_name }} {{ c.last_name }}</a>{% if c.status == 'suspended' %} {{ chip('suspended') }}{% endif %}</td>
+    <td class="small">{{ c.email }}<br>{{ c.phone }}</td><td class="small">{{ c.company }}</td><td>{{ c.bookings_count }}</td><td>{{ c.spend | money }}</td>
+    <td class="small">{{ 'Email' if c.notify_email }}{{ ' · SMS' if c.notify_sms }}</td><td class="small muted">{{ c.created_at | date('LLL d, yyyy') }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted" style="padding:24px">No customers found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

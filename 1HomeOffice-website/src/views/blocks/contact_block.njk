@@ -1,0 +1,18 @@
+{% from "partials/icons.njk" import icon %}
+<section class="section">
+  <div class="container contact-grid">
+    <div class="card" style="padding:clamp(24px,4vw,44px)">
+      <span class="eyebrow">Contact</span>
+      <h2>{{ d.title }}</h2>
+      {% if d.text %}<p class="muted">{{ d.text }}</p>{% endif %}
+      <div class="contact-list mt-3">
+        <a href="{{ site.maps_url }}" target="_blank" rel="noopener"><span class="ci">{{ icon('pin') }}</span>{{ site.address }}</a>
+        <a href="{{ site.phone_href }}"><span class="ci">{{ icon('phone') }}</span>{{ site.phone }}</a>
+        <a href="mailto:{{ site.email }}"><span class="ci">{{ icon('mail') }}</span>{{ site.email }}</a>
+        {% if site.whatsapp %}<a href="{{ site.whatsapp }}" target="_blank" rel="noopener"><span class="ci">{{ icon('whatsapp') }}</span>Chat on WhatsApp</a>{% endif %}
+      </div>
+      {% if d.cta1_label or d.cta2_label %}<div class="btn-row mt-3">{% if d.cta1_label %}<a class="btn btn-primary" href="{{ d.cta1_url }}">{{ d.cta1_label }}</a>{% endif %}{% if d.cta2_label %}<a class="btn btn-ghost" href="{{ d.cta2_url }}">{{ d.cta2_label }}</a>{% endif %}</div>{% endif %}
+    </div>
+    {% if d.show_map and site.map_embed %}<div class="map-frame"><iframe src="{{ site.map_embed }}" title="Map to 1HomeOffice, 245 8th Avenue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{% endif %}
+  </div>
+</section>

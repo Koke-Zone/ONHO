@@ -1,0 +1,11 @@
+{% extends "layout.njk" %}
+{% block main %}
+{% if admin and page.status == 'draft' %}<div class="demo-banner container mt-2">Draft preview — this page isn’t public yet.</div>{% endif %}
+{% for block in blocks %}
+  {% set b = block %}{% set d = block.data %}
+  <div class="blk blk-{{ block.type }}" id="{{ d.anchor or ('b' + block.id) }}">
+  {% include "blocks/" + block.type + ".njk" ignore missing %}
+  </div>
+{% endfor %}
+{% if admin %}<a class="btn btn-dark btn-sm" style="position:fixed;left:18px;bottom:18px;z-index:45" href="/admin/pages/{{ page.id }}">Edit this page</a>{% endif %}
+{% endblock %}

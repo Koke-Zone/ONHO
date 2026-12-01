@@ -1,0 +1,9 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/macros.njk" import chip %}
+{% from "partials/icons.njk" import icon %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Requests</span><h1>Requests &amp; Quotes</h1><p class="muted mb-0">Design requests, shipping quotes, inquiries and forwarding requests.</p></div><div class="btn-row"><a class="btn btn-ghost" href="/design#design-form">Design Request</a><a class="btn btn-ghost" href="/pack-ship#quote">Shipping Quote</a></div></div>
+<div class="panel">{% if requests.length %}<div class="table-wrap"><table class="t"><thead><tr><th>Reference</th><th>Type</th><th>Sent</th><th>Status</th></tr></thead><tbody>
+{% for r in requests %}<tr><td><strong>{{ r.ref }}</strong></td><td>{{ r.type | replace('_',' ') | titleCase }}</td><td>{{ r.created_at | date }}</td><td>{{ chip(r.status) }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">{{ icon('file') }}<p>No requests yet.</p></div>{% endif %}</div>
+{% endblock %}

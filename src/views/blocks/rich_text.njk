@@ -1,0 +1,6 @@
+<section class="section">
+  <div class="{{ 'narrow' if d.narrow else 'container' }}">
+    {% if d.title %}<h2>{{ d.title }}</h2>{% endif %}
+    <div class="prose">{{ d.body | md }}</div>
+  </div>
+</section>

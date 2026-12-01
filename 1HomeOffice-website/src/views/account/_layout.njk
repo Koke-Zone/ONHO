@@ -1,0 +1,15 @@
+{% extends "layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% block bodyclass %}portal{% endblock %}
+{% block main %}
+<div class="portal"><div class="container portal-shell">
+  <nav class="portal-nav" aria-label="Account">
+    <div class="me"><span class="avatar">{{ (customer.first_name + ' ' + (customer.last_name or '')) | initials }}</span><div><strong>{{ customer.first_name }} {{ customer.last_name }}</strong><span>{{ customer.email }}</span></div></div>
+    {% set nav = [['/account','home','Dashboard'],['/account/book','calendar','Book a Space'],['/account/bookings','clock','My Bookings'],['/account/passes','wallet','Passes & Hours'],['/account/mailbox','mail','Mailbox'],['/account/orders','receipt','Orders'],['/account/requests','file','Requests & Quotes'],['/account/notifications','bell','Notifications'],['/account/settings','settings','Settings']] %}
+    {% for n in nav %}<a href="{{ n[0] }}" class="{% if (n[0] == '/account' and path == '/account') or (n[0] != '/account' and (path == n[0] or path.indexOf(n[0] + '/') == 0)) %}on{% endif %}">{{ icon(n[1]) }}{{ n[2] }}{% if n[1] == 'bell' and unread %}<span class="badge-n">{{ unread }}</span>{% endif %}</a>{% endfor %}
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="portal-nav-btn" type="submit" style="all:unset;display:flex;gap:12px;align-items:center;padding:11px 12px;cursor:pointer;font-weight:500;color:var(--muted);font-size:.95rem">{{ icon('logout') }} Sign out</button></form>
+  </nav>
+  <div class="portal-main">{% block portal %}{% endblock %}</div>
+</div></div>
+{% endblock %}
+{% block footer %}{% endblock %}

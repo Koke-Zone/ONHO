@@ -1,0 +1,9 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ schema.label }}</h1><p>On <a href="/admin/pages/{{ page.id }}">{{ page.title }}</a> · <a href="/{{ page.slug }}#{{ data.anchor or ('b' + block.id) }}" target="_blank">view on site ↗</a></p></div></div>
+<form method="post" action="/admin/blocks/{{ block.id }}" class="a-card" style="max-width:980px">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  {% set jeFields = schema.fields %}{% set jeValue = data %}{% include "admin/_je.njk" %}
+  <div class="sticky-save"><button class="btn btn-primary" type="submit">Save block</button><button class="btn btn-ghost" type="submit" name="__stay" value="1">Save &amp; keep editing</button><a class="btn btn-ghost" href="/admin/pages/{{ page.id }}">Cancel</a><span class="small muted">Images: paste a URL, pick from the Media Library, or upload.</span></div>
+</form>
+{% endblock %}

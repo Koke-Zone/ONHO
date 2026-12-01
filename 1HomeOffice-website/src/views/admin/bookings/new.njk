@@ -1,0 +1,20 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>New booking</h1><p>For phone, walk-in and third-party platform bookings (Peerspace, HeadBox, Tagvenue, Giggster…).</p></div></div>
+<form class="a-card" method="post" action="/admin/bookings/new" style="max-width:820px">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <div class="fgrid">
+    <label class="f full">Customer email *<input type="email" name="email" required value="{{ customer.email if customer }}"><span class="hint">Customer must exist — <a href="/admin/customers/new">create one</a> first if needed.</span></label>
+    <label class="f full">Space *<select name="space_id" required>{% for s in spaces %}<option value="{{ s.id }}">{{ s.name }} ({{ s.type }})</option>{% endfor %}</select></label>
+    <label class="f">Date *<input type="date" name="date" required value="{{ date }}"></label>
+    <label class="f">Start time *<input type="time" name="time" required value="10:00" step="1800"></label>
+    <label class="f">Hours *<input type="number" name="hours" required value="2" min="1" max="24" step="0.5"><span class="hint">Day passes: 8 or 12</span></label>
+    <label class="f">Guests<input type="number" name="guests" value="0" min="0"></label>
+    <label class="f">Charge to<select name="mode"><option value="pass">Customer’s pass (wallet)</option><option value="complimentary">Complimentary / paid elsewhere</option></select></label>
+    <label class="f">Source<select name="source"><option value="admin">Phone / in person</option><option>peerspace</option><option>headbox</option><option>tagvenue</option><option>giggster</option><option>liquidspace</option><option>perfect venue</option></select></label>
+    <label class="f full">Notes<textarea name="notes" rows="3"></textarea></label>
+  </div>
+  <p class="small muted">Staff bookings are confirmed immediately (no approval step) and the customer is notified by email/SMS. Opening-hours limits don’t apply to staff.</p>
+  <button class="btn btn-primary" type="submit">Create booking</button>
+</form>
+{% endblock %}

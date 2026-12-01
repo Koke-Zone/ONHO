@@ -1,0 +1,19 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Calendar</h1><p>{{ dayLabel }}{% if not open %} · <strong>Closed for passes</strong> (events may still run){% endif %}</p></div>
+  <form class="a-actions"><a class="btn btn-ghost btn-sm" href="?date={{ prev }}">← Prev</a><input type="date" name="date" value="{{ day }}" data-autosubmit style="min-height:32px;width:auto"><a class="btn btn-ghost btn-sm" href="/admin/bookings/calendar">Today</a><a class="btn btn-ghost btn-sm" href="?date={{ next }}">Next →</a></form></div>
+<div class="a-card cal-wrap" style="padding:0">
+  <div class="cal-table" style="--h:{{ hours.length }}">
+    <div class="cal-row cal-head-row"><div class="rn">Space</div><div class="track">{% for h in hours %}<span>{{ (h - 12 if h > 12 else h) }}{{ 'a' if h < 12 else 'p' }}</span>{% endfor %}</div></div>
+    {% for s in spaces %}
+    <div class="cal-row"><div class="rn">{{ s.name }}<small>{{ s.capacity_label }}{% if s.seats > 1 %} · {{ s.seats }} seats{% endif %}</small></div>
+      <div class="track">
+        {% for c in closures %}{% if not c.space_id or c.space_id == s.id %}<div class="cal-closed" title="{{ c.reason }}"></div>{% endif %}{% endfor %}
+        {% for b in items %}{% if b.space_id == s.id %}<a class="cal-ev {{ b.status }}" href="/admin/bookings/{{ b.id }}" style="left:{{ b.left }}%;width:{{ b.width }}%" title="{{ b.ref }} · {{ b.first_name }} {{ b.last_name }} · {{ b.status }}"><b>{{ b.first_name }} {{ b.last_name }}</b>{{ b.label }}</a>{% endif %}{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<p class="small muted mt-1"><span class="chip approved">Confirmed</span> <span class="chip pending">Pending / unpaid</span> <span class="chip">Completed</span> · Workstations allow several bookings at once (one per desk).</p>
+{% endblock %}

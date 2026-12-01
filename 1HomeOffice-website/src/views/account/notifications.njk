@@ -1,0 +1,9 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/macros.njk" import chip %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Notifications</span><h1>Notifications</h1><p class="muted mb-0">Every update we’ve sent you — in the portal, by email and by text.</p></div><a class="btn btn-ghost" href="/account/settings#notifications">Notification settings</a></div>
+<div class="panel"><div class="note-feed">
+{% for n in notes %}<div class="n {% if n.read_at or n.channel != 'inapp' %}read{% endif %}"><span class="dot"></span><div style="flex:1"><strong>{{ n.subject or (n.event | replace('_',' ') | titleCase) }}</strong><div class="small muted">{{ n.body | truncate(220) }}</div></div><div class="small muted nowrap">{{ {'inapp':'Portal','email':'Email','sms':'Text'}[n.channel] }} · {{ n.created_at | ago }}</div></div>
+{% else %}<p class="muted">No notifications yet.</p>{% endfor %}
+</div></div>
+{% endblock %}

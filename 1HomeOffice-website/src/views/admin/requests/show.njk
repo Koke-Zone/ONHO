@@ -1,0 +1,27 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ LABEL[r.type] }} · {{ r.ref }}</h1><p>{{ r.created_at | datetime }}</p></div>{{ chip(r.status) }}</div>
+<div class="a-grid a-g21">
+  <div>
+    <div class="a-card"><h2>Submission</h2><dl class="a-kv"><dt>Name</dt><dd>{{ r.name }}</dd><dt>Email</dt><dd><a href="mailto:{{ r.email }}">{{ r.email }}</a></dd><dt>Phone</dt><dd>{{ r.phone }}</dd>
+      {% for k, v in d %}<dt>{{ k | replace('_',' ') | titleCase }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+      {% if files.length %}<h2 class="mt-3">Files</h2>{% for fl in files %}<p><a href="/admin/requests/files/{{ fl | replace('/uploads/requests/', '') }}">⬇ {{ fl | replace('/uploads/requests/', '') }}</a></p>{% endfor %}{% endif %}</div>
+    <div class="a-card"><h2>Reply</h2><form method="post" action="/admin/requests/{{ r.id }}/reply" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+      <select name="channel"><option value="email">Email</option>{% if r.phone %}<option value="sms">Text message</option>{% endif %}</select>
+      <input type="text" name="subject" value="Re: your request {{ r.ref }}"><textarea name="body" rows="6" required placeholder="Hi {{ r.name.split(' ')[0] }}, thanks for reaching out…"></textarea><button class="btn btn-primary btn-sm">Send reply</button></form>
+      {% if messages.length %}<h2 class="mt-3">Sent</h2><div class="feed">{% for m in messages %}<div class="row"><a class="small" href="/admin/notifications/{{ m.id }}">{{ m.channel | upper }} · {{ m.subject or m.body | truncate(50) }}</a><span class="small muted">{{ m.created_at | ago }}</span></div>{% endfor %}</div>{% endif %}</div>
+  </div>
+  <div>
+    <div class="a-card"><h2>Manage</h2><form method="post" action="/admin/requests/{{ r.id }}/update" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="f">Status<select name="status">{% for st in ['new','in_progress','quoted','closed'] %}<option value="{{ st }}" {% if r.status == st %}selected{% endif %}>{{ st | replace('_',' ') | titleCase }}</option>{% endfor %}</select></label>
+      <label class="f">Assigned to<select name="assigned_to"><option value="">—</option>{% for a in admins %}<option value="{{ a.id }}" {% if r.assigned_to == a.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></label>
+      <label class="f">Internal notes<textarea name="admin_notes" rows="4">{{ r.admin_notes }}</textarea></label><button class="btn btn-dark btn-sm">Save</button></form></div>
+    {% if customer %}<div class="a-card"><h2>Customer account</h2><p><a href="/admin/customers/{{ customer.id }}">{{ customer.first_name }} {{ customer.last_name }}</a></p></div>{% endif %}
+    {% if r.type == 'space_inquiry' %}<div class="a-card"><h2>Convert to event booking</h2><p class="small muted">Creates the booking (and a customer account if needed) so you can send a quote and take the deposit online.</p>
+      <form method="post" action="/admin/requests/{{ r.id }}/convert" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+        <select name="space_id">{% for sp in spaces %}<option value="{{ sp.id }}">{{ sp.name }}</option>{% endfor %}</select>
+        <div class="fgrid"><input type="date" name="date" value="{{ d.date }}" required><input type="time" name="time" value="{{ d.time or '18:00' }}"><input type="number" name="hours" value="{{ d.hours or 3 }}" min="1"><input type="number" name="guests" value="{{ d.guests or 10 }}" min="1"></div>
+        <button class="btn btn-primary btn-sm">Create event booking</button></form></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ title }}</h1><p><a href="/admin/customers/{{ s.customer_id }}">{{ s.first_name }} {{ s.last_name }}</a> · {{ s.email }} · {{ s.phone }}</p></div>{{ chip(s.status) }}</div>
+<div class="a-grid a-g2">
+  <div>
+    {% if s.status == 'pending_setup' %}
+    <div class="a-card" style="border-color:var(--brand)"><h2>Activate mailbox</h2><p class="small muted">Check a government-issued photo ID and complete USPS Form 1583 at the counter, then assign the box.</p>
+      <form method="post" action="/admin/mailboxes/{{ s.id }}/activate" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+        <label class="f">Mailbox number *<input type="text" name="mailbox_number" required></label>
+        {% if s.kind == 'business' %}<label class="f">Business name<input type="text" name="business_name" value="{{ s.business_name }}"></label>{% endif %}
+        <label class="check"><input type="checkbox" name="id_verified"> Photo ID and Form 1583 verified</label>
+        <button class="btn btn-primary">Activate &amp; send address</button></form></div>
+    {% else %}
+    <div class="a-card"><h2>Address</h2><p style="font-size:1.1rem"><strong>{{ s.business_name + ', ' if s.business_name }}{{ address }}</strong></p><p class="small muted">ID verified {{ s.id_verified_at | date }}</p></div>
+    {% endif %}
+    <div class="a-card"><h2>Subscription</h2><form method="post" action="/admin/mailboxes/{{ s.id }}/update" class="fgrid"><input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="f">Plan<input type="text" value="{{ s.plan_name }} ({{ s.kind }})" disabled></label><label class="f">Start<input type="text" value="{{ s.start_date }}" disabled></label>
+      <label class="f">End date<input type="date" name="end_date" value="{{ s.end_date }}"></label>
+      <label class="f">Status<select name="status">{% for st in ['pending_setup','active','expired','cancelled'] %}<option value="{{ st }}" {% if s.status == st %}selected{% endif %}>{{ st | replace('_',' ') | titleCase }}</option>{% endfor %}</select></label>
+      <label class="check full"><input type="checkbox" name="auto_renew" {% if s.auto_renew %}checked{% endif %}> Send renewal reminders (30 / 14 / 7 days)</label>
+      <div class="full"><button class="btn btn-dark btn-sm">Save</button></div></form>
+      {% if names.length %}<p class="small mt-2"><strong>Authorized for pickup:</strong> {{ names | join(', ') }}</p>{% endif %}</div>
+  </div>
+  <div>
+    {% if s.status != 'pending_setup' %}<div class="a-card"><h2>Log item for #{{ s.mailbox_number }}</h2><form method="post" action="/admin/mailboxes/log-item" class="flex"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="subscription_id" value="{{ s.id }}">
+      <select name="item_type" style="width:auto"><option value="package">Package</option><option value="letter">Letter</option><option value="large_package">Large package</option></select><select name="carrier" style="width:auto"><option>USPS</option><option>UPS</option><option>FedEx</option><option>DHL</option><option>Amazon</option></select><input type="text" name="tracking" placeholder="Tracking" style="width:auto;flex:1"><button class="btn btn-primary btn-sm">Log &amp; notify</button></form></div>{% endif %}
+    <div class="a-card"><h2>Items</h2><table class="a-t"><tbody>{% for m in items %}<tr><td>{{ m.item_type | replace('_',' ') | titleCase }} · {{ m.carrier }}<div class="small muted">{{ m.tracking }}</div></td><td class="small">{{ m.received_at | datetime }}</td><td>{{ chip(m.status) }}</td>
+      <td>{% if m.status == 'awaiting_pickup' %}<form method="post" action="/admin/mailboxes/items/{{ m.id }}/picked-up" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ok btn-xs">Picked up</button></form> <form method="post" action="/admin/mailboxes/items/{{ m.id }}/picked-up" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="status" value="forwarded"><button class="btn btn-ghost btn-xs">Forwarded</button></form>{% else %}<span class="small muted">{{ m.picked_up_at | date('LLL d') }}</span>{% endif %}</td></tr>{% else %}<tr><td class="muted">No items logged.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+</div>
+{% endblock %}

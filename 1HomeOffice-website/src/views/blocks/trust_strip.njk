@@ -1,0 +1,8 @@
+{% from "partials/icons.njk" import icon %}
+<div class="trust" aria-label="Why customers choose us">
+  <div class="trust-track">
+    {% for round in [1, 2] %}{% for it in d.items %}
+    <div class="trust-item" {% if round == 2 %}aria-hidden="true"{% endif %}>{% if it.icon %}<img src="{{ it.icon }}" alt="" loading="lazy" data-fb="dot">{% else %}<span class="dot">✓</span>{% endif %}{{ it.label }}</div>
+    {% endfor %}{% endfor %}
+  </div>
+</div>

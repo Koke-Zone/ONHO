@@ -1,0 +1,26 @@
+{% from "partials/macros.njk" import media %}
+<section class="hero slider" data-slider data-interval="{{ (d.autoplay_seconds or 7) * 1000 }}" aria-roledescription="carousel" aria-label="Highlights">
+  {% for s in d.slides %}
+  <div class="slide {% if loop.first %}on{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ d.slides.length }}">
+    <div class="hero-media">{{ media(s.media, s.title + ' ' + (s.title_accent or ''), '', loop.first) }}</div>
+    <div class="container">
+      <div class="copy">
+        {% if s.eyebrow %}<span class="eyebrow">{{ s.eyebrow }}</span>{% endif %}
+        {% if loop.first %}<h1>{% else %}<h2 class="h1" style="font-size:clamp(2.4rem,5.2vw,4.4rem);color:#fff;max-width:15ch">{% endif %}{{ s.title }} {% if s.title_accent %}<span class="accent" style="display:block">{{ s.title_accent }}</span>{% endif %}{% if loop.first %}</h1>{% else %}</h2>{% endif %}
+        {% if s.text %}<p class="lead">{{ s.text }}</p>{% endif %}
+        <div class="btn-row">
+          {% if s.cta1_label %}<a class="btn btn-primary btn-lg" href="{{ s.cta1_url }}">{{ s.cta1_label }} <span class="arrow">→</span></a>{% endif %}
+          {% if s.cta2_label %}<a class="btn btn-outline-light btn-lg" href="{{ s.cta2_url }}" {% if 'http' in s.cta2_url %}target="_blank" rel="noopener"{% endif %}>{{ s.cta2_label }}</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% if d.slides.length > 1 %}
+  <div class="slider-ui"><div class="container">
+    <div class="slider-dots" role="tablist">{% for s in d.slides %}<button type="button" role="tab" aria-label="Show slide {{ loop.index }}: {{ s.title }} {{ s.title_accent }}" class="{% if loop.first %}on{% endif %}"></button>{% endfor %}</div>
+    <span class="slide-count" data-count>01 / {{ "0" if d.slides.length < 10 }}{{ d.slides.length }}</span>
+    <div class="slider-arrows"><button type="button" data-prev aria-label="Previous slide">‹</button><button type="button" data-pause aria-label="Pause slideshow">❚❚</button><button type="button" data-next aria-label="Next slide">›</button></div>
+  </div></div>
+  {% endif %}
+</section>

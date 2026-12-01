@@ -1,0 +1,8 @@
+<section class="section tone-cream" id="{{ 'quote' if d.form in ['shipping_quote','packing_quote'] else ('design-form' if d.form == 'design' else 'form') }}">
+  <div class="container" style="max-width:980px">
+    {% set headClass = 'center' %}{% include "blocks/_head.njk" %}
+    <div class="form-card">
+      {% include "forms/" + d.form + ".njk" ignore missing %}
+    </div>
+  </div>
+</section>

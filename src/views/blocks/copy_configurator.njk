@@ -1,0 +1,40 @@
+{% from "partials/macros.njk" import media %}
+{% from "partials/icons.njk" import icon %}
+<section class="container" id="order">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>Copy</nav>
+  <div class="pdp">
+    <div class="gallery" data-gallery>
+      <div class="main">{{ media(d.images[0].src, d.title, '', true) }}</div>
+      {% if d.images.length > 1 %}<div class="thumbs">{% for im in d.images %}<button type="button" class="{% if loop.first %}on{% endif %}" data-src="{{ im.src }}" aria-label="Show image {{ loop.index }}">{{ media(im.src, '') }}</button>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="buybox">
+      <span class="sku">SKU COPY</span>
+      <h1>{{ d.title }}</h1>
+      <p class="muted">{{ d.text }}</p>
+      <div class="price"><span data-copy-unit>{{ b.pricing.min_price | money }} – {{ b.pricing.max_price | money }}</span> <small class="muted" style="font-size:.9rem;font-weight:500">per page</small></div>
+      <form method="post" action="/cart/add" data-copy-form>
+        <script type="application/json" data-copy-pricing>{{ b.pricing | json }}</script>
+        <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="type" value="product"><input type="hidden" name="id" value="{{ b.product.id }}">
+        <input type="hidden" name="file_url"><input type="hidden" name="file_name"><input type="hidden" name="pages" value="0">
+        <label class="dropzone" data-dropzone>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" hidden data-file>
+          {{ icon('upload') }}
+          <strong data-dz-title>Click or drop your file to upload</strong>
+          <span class="small muted" data-dz-sub>Supported formats: PDF, JPG, PNG · Max size: 9MB</span>
+        </label>
+        <div class="fgrid mt-2">
+          <div class="f">Uploaded pages<div style="font-size:1.4rem;font-weight:700" data-pages>0</div></div>
+          <div class="f">Number of copies<div class="qty"><button type="button" data-step="-1" aria-label="Fewer copies">−</button><input type="number" name="copies" value="1" min="1" max="999" aria-label="Copies"><button type="button" data-step="1" aria-label="More copies">+</button></div></div>
+          {% set opts = { punch: ['No Punch Hole','2 Punch Holes','3 Punch Holes'], side: ['Single Side','Double Side'], paper: ['24 gsm Basic','24 gsm Standard','24 gsm Card','28 gsm Basic','28 gsm Standard','28 gsm Card'], size: ['8.5 x 11','8.5 x 14','11 x 17'], color: ['Black&White','Color'] } %}
+          {% set labels = { punch: 'Punch hole', side: 'Print side', paper: 'Paper type', size: 'Paper size', color: 'Color' } %}
+          {% for k in ['size', 'color', 'side', 'paper', 'punch'] %}
+          <label class="f">{{ labels[k] }} *<select name="options[{{ k }}]" data-opt="{{ k }}" required><option value="">- Select -</option>{% for o in opts[k] %}<option>{{ o }}</option>{% endfor %}</select></label>
+          {% endfor %}
+        </div>
+        <div class="callout mt-2" data-copy-total>Upload a file and choose your options to see the price.</div>
+        <div class="buy-row"><button class="btn btn-primary btn-lg" type="submit" data-copy-submit disabled>Add to Cart</button></div>
+        <div class="pickup-note">{{ icon('pin') }}<span><strong>Pickup at 245 8th Avenue</strong> — or choose courier delivery within NYC / nationwide shipping at checkout. Every file is checked by our team before printing.</span></div>
+      </form>
+    </div>
+  </div>
+</section>

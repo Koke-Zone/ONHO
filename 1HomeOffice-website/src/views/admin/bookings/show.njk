@@ -1,0 +1,67 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ b.ref }} · {{ b.space_name }}</h1><p>{{ b.start_at | date('cccc, LLLL d, yyyy') }} · {{ b.start_at | time }} – {{ b.end_at | time }}</p></div>{{ chip(b.status) }}</div>
+<div class="a-grid a-g21">
+  <div>
+    <div class="a-card">
+      <h2>Actions</h2>
+      <div class="a-actions">
+        {% if b.status in ['pending', 'awaiting_payment'] %}
+          <form method="post" action="/admin/bookings/{{ b.id }}/approve"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ok btn-sm">Approve &amp; notify</button></form>
+        {% endif %}
+        {% if b.status in ['pending', 'awaiting_payment', 'inquiry', 'quoted'] %}
+          <button class="btn btn-ghost btn-sm" type="button" data-open="#decline">Decline…</button>
+        {% endif %}
+        {% if b.status in ['approved','pending'] %}<button class="btn btn-ghost btn-sm" type="button" data-open="#resched">Reschedule…</button>{% endif %}
+        {% if b.status in ['pending','approved','awaiting_payment','inquiry','quoted'] %}<button class="btn btn-ghost btn-sm" type="button" data-open="#cancel" style="color:var(--err)">Cancel…</button>{% endif %}
+        {% if b.status == 'approved' %}
+          <form method="post" action="/admin/bookings/{{ b.id }}/status"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="status" value="completed"><button class="btn btn-ghost btn-sm">Mark completed</button></form>
+          <form method="post" action="/admin/bookings/{{ b.id }}/status"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="status" value="no_show"><button class="btn btn-ghost btn-sm" data-confirm="Mark as no-show? No credit is returned (Spaces Policy §8).">No-show</button></form>
+        {% endif %}
+        {% if b.status in ['completed','cancelled','declined','no_show'] %}<p class="muted small" style="margin:0">This booking is {{ b.status | replace('_',' ') }} — no further actions needed.</p>{% endif %}
+      </div>
+    </div>
+    {% if b.category == 'event' %}
+    <div class="a-card">
+      <h2>Event quote <small>Deposit = F&amp;B + {{ rules.event_deposit_pct }}% of the rest · balance due {{ rules.event_balance_due_hours }}h before</small></h2>
+      {% if b.quote_total %}<dl class="a-kv mb-2"><dt>Total</dt><dd>{{ b.quote_total | money }}</dd><dt>F&amp;B</dt><dd>{{ b.quote_fnb | money }}</dd><dt>Deposit</dt><dd>{{ b.deposit_amount | money }} {{ chip('paid') if b.deposit_paid_at else chip('pending', 'unpaid') }}</dd><dt>Balance</dt><dd>{{ b.balance_amount | money }} due {{ b.balance_due_at | date }} {{ chip('paid') if b.balance_paid_at else chip('pending', 'unpaid') }}</dd></dl>{% endif %}
+      {% if b.status in ['inquiry','quoted'] %}
+      <form method="post" action="/admin/bookings/{{ b.id }}/quote" class="fgrid"><input type="hidden" name="_csrf" value="{{ csrf }}">
+        <label class="f">Total (incl. F&amp;B, service &amp; card charges)<input type="number" step="0.01" name="total" value="{{ b.quote_total }}" required></label>
+        <label class="f">Food &amp; beverage portion<input type="number" step="0.01" name="fnb" value="{{ b.quote_fnb or 0 }}"></label>
+        <div class="full"><button class="btn btn-primary btn-sm">{{ 'Update & resend quote' if b.quote_total else 'Send quote to customer' }}</button></div></form>
+      {% endif %}
+      {% if b.quote_total and (not b.deposit_paid_at or not b.balance_paid_at) %}
+      <form method="post" action="/admin/bookings/{{ b.id }}/mark-paid" class="flex mt-2"><input type="hidden" name="_csrf" value="{{ csrf }}">
+        <select name="kind" style="width:auto"><option value="deposit" {% if b.deposit_paid_at %}disabled{% endif %}>Deposit</option><option value="balance" {% if not b.deposit_paid_at %}disabled{% endif %}>Balance</option></select>
+        <input type="text" name="method" placeholder="e.g. Check #1042 / Zelle" style="width:auto;flex:1"><button class="btn btn-ghost btn-sm">Record payment received offline</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="a-card">
+      <h2>Details</h2>
+      <dl class="a-kv">
+        <dt>Category</dt><dd>{{ b.category | titleCase }}</dd>
+        <dt>Guests</dt><dd>{{ b.guests }}</dd>
+        <dt>Payment</dt><dd>{{ b.payment_mode | titleCase }}{% if b.amount > 0 %} · {{ b.amount | money }}{% endif %}{% if order %} · <a href="/admin/orders/{{ order.id }}">{{ order.number }}</a>{% endif %}</dd>
+        {% if allocations.length %}<dt>Pass credits</dt><dd>{% for a in allocations %}{{ a.units | num }} from {{ a.name }} (#{{ a.pass_id }}){% if not loop.last %}, {% endif %}{% endfor %}{% if b.credits_restored %} · <span class="chip">returned</span>{% endif %}</dd>{% endif %}
+        <dt>Source</dt><dd>{{ b.source }}</dd>
+        <dt>Created</dt><dd>{{ b.created_at | datetime }}</dd>
+        {% if b.approved_at %}<dt>Approved</dt><dd>{{ b.approved_at | datetime }}</dd>{% endif %}
+        {% if b.customer_notes %}<dt>Customer notes</dt><dd>{{ b.customer_notes }}</dd>{% endif %}
+        {% if b.decline_reason %}<dt>Decline reason</dt><dd>{{ b.decline_reason }}</dd>{% endif %}
+        {% if b.cancel_reason %}<dt>Cancel reason</dt><dd>{{ b.cancel_reason }}</dd>{% endif %}
+      </dl>
+      <form method="post" action="/admin/bookings/{{ b.id }}/notes" class="mt-2"><input type="hidden" name="_csrf" value="{{ csrf }}"><label class="f">Internal notes<textarea name="admin_notes" rows="3">{{ b.admin_notes }}</textarea></label><button class="btn btn-ghost btn-sm mt-1">Save notes</button></form>
+    </div>
+  </div>
+  <div>
+    <div class="a-card"><h2>Customer</h2>{% if b.customer_id %}<p><a href="/admin/customers/{{ b.customer_id }}"><strong>{{ b.first_name }} {{ b.last_name }}</strong></a><br><span class="small">{{ b.email }}<br>{{ b.phone }}</span></p>{% endif %}</div>
+    <div class="a-card"><h2>Messages sent</h2><div class="feed">{% for n in notes %}<div class="row"><a href="/admin/notifications/{{ n.id }}">{{ n.channel | upper }} · {{ n.event | replace('_',' ') }}</a><span>{{ chip(n.status) }}</span></div>{% else %}<p class="small muted">None yet.</p>{% endfor %}</div></div>
+    <div class="a-card"><h2>Activity</h2><div class="feed">{% for l in log %}<div class="row"><span>{{ l.action }}</span><span class="small muted">{{ l.admin_name }} · {{ l.created_at | ago }}</span></div>{% else %}<p class="small muted">No staff actions yet.</p>{% endfor %}</div></div>
+  </div>
+</div>
+<dialog class="modal" id="decline"><form method="post" action="/admin/bookings/{{ b.id }}/decline"><input type="hidden" name="_csrf" value="{{ csrf }}"><div class="mbody"><h3>Decline {{ b.ref }}</h3><p class="small muted">Pass credits are returned and any payment refunded automatically. The customer receives your reason by email/SMS.</p><label class="f">Reason (sent to customer)<textarea name="reason" rows="3" placeholder="e.g. The room is reserved for a private event — could you try 2:00 PM instead?"></textarea></label></div><div class="mfoot"><button class="btn btn-ghost" type="button" data-close>Back</button><button class="btn btn-danger">Decline</button></div></form></dialog>
+<dialog class="modal" id="cancel"><form method="post" action="/admin/bookings/{{ b.id }}/cancel"><input type="hidden" name="_csrf" value="{{ csrf }}"><div class="mbody"><h3>Cancel {{ b.ref }}</h3><label class="f">Reason (sent to customer)<input type="text" name="reason"></label><label class="check mt-2"><input type="checkbox" name="refund" checked> Return credits / refund payment even inside the {{ rules.cancel_window_hours }}-hour window</label></div><div class="mfoot"><button class="btn btn-ghost" type="button" data-close>Back</button><button class="btn btn-danger">Cancel booking</button></div></form></dialog>
+<dialog class="modal" id="resched"><form method="post" action="/admin/bookings/{{ b.id }}/reschedule"><input type="hidden" name="_csrf" value="{{ csrf }}"><div class="mbody"><h3>Reschedule {{ b.ref }}</h3><div class="fgrid"><label class="f">Date<input type="date" name="date" value="{{ local.date }}" required></label><label class="f">Start<input type="time" name="time" value="{{ local.time }}" step="1800" required></label>{% if b.category == 'meeting' %}<label class="f">Hours<input type="number" name="hours" value="{{ local.hours }}" min="1" step="0.5"></label>{% endif %}</div><p class="small muted mt-1">Availability is checked; the customer is notified.</p></div><div class="mfoot"><button class="btn btn-ghost" type="button" data-close>Back</button><button class="btn btn-dark">Save new time</button></div></form></dialog>
+{% endblock %}

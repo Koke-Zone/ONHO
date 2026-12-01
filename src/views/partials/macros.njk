@@ -1,0 +1,34 @@
+{% macro media(src, alt='', cls='', eager=false, poster='') -%}
+{%- if src and (src | isVideo) -%}
+<video class="{{ cls }}" src="{{ src }}" {% if poster %}poster="{{ poster }}"{% endif %} autoplay muted loop playsinline preload="metadata" aria-label="{{ alt }}"></video>
+{%- elif src -%}
+<img class="{{ cls }}" src="{{ src }}" alt="{{ alt }}" {% if not eager %}loading="lazy"{% endif %} decoding="async" data-fb="missing">
+{%- else -%}
+<div class="{{ cls }} img-missing" role="img" aria-label="{{ alt }}"></div>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro chip(status, label='') -%}
+<span class="chip {{ status }}">{{ label or (status | replace('_', ' ')) }}</span>
+{%- endmacro %}
+
+{% macro csrfField() -%}<input type="hidden" name="_csrf" value="{{ csrf }}">{%- endmacro %}
+
+{% macro productCard(p, catName='') -%}
+<a class="product-card" href="/{{ p.slug }}">
+  <div class="media">{{ media(p.images[0], p.name) }}</div>
+  <div class="body">
+    {% if catName %}<span class="cat">{{ catName }}</span>{% endif %}
+    <span class="name">{{ p.name }}</span>
+    <span class="price">{{ p.price | money }}</span>
+  </div>
+</a>
+{%- endmacro %}
+
+{% macro spaceCard(s, tag='') -%}
+<a class="space-card" href="/room/{{ s.slug }}">
+  {{ media(s.images[0], s.name) }}
+  {% if tag %}<span class="tag">{{ tag }}</span>{% endif %}
+  <div class="meta"><h3>{{ s.name }}</h3><span>{{ s.capacity_label }}</span></div>
+</a>
+{%- endmacro %}

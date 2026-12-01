@@ -1,0 +1,7 @@
+<form class="fgrid" method="post" action="/forms/contact" data-ajax-form>
+  {% include "forms/_contact_fields.njk" %}
+  <label class="f full">How can we help? *<select name="topic" required><option value="">Choose a topic</option><option>Copy & print</option><option>Design</option><option>Posters & prints</option><option>Pack & ship</option><option>Mailboxes</option><option>Office retail</option><option>Inspired Spaces</option><option>Something else</option></select></label>
+  <label class="f full">Message *<textarea name="message" required rows="5"></textarea></label>
+  <label class="check full"><input type="checkbox" name="newsletter" value="on"> Send me occasional offers and news from 1HomeOffice.</label>
+  <div class="full"><button class="btn btn-primary btn-lg" type="submit">Send Message</button></div>
+</form>

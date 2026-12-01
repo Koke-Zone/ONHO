@@ -1,0 +1,19 @@
+{% from "partials/macros.njk" import media %}
+<section class="section tone-cream">
+  <div class="container">
+    {% if d.image %}
+    <div class="steps-split">
+      <div class="sticky-media">{{ media(d.image, d.title) }}</div>
+      <div>
+        {% set headClass = '' %}{% include "blocks/_head.njk" %}
+        <div class="steps">{% for s in d.items %}<div class="step">{% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy" data-fb="remove">{% endif %}<h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>{% endfor %}</div>
+        {% if d.cta1_label %}<div class="btn-row mt-3"><a class="btn btn-primary" href="{{ d.cta1_url }}">{{ d.cta1_label }}</a>{% if d.cta2_label %}<a class="btn btn-ghost" href="{{ d.cta2_url }}">{{ d.cta2_label }}</a>{% endif %}</div>{% endif %}
+      </div>
+    </div>
+    {% else %}
+    {% set headClass = 'center' %}{% include "blocks/_head.njk" %}
+    <div class="steps h">{% for s in d.items %}<div class="step">{% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy" data-fb="remove">{% endif %}<h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>{% endfor %}</div>
+    {% if d.cta1_label %}<div class="btn-row mt-4" style="justify-content:center"><a class="btn btn-primary" href="{{ d.cta1_url }}">{{ d.cta1_label }}</a>{% if d.cta2_label %}<a class="btn btn-ghost" href="{{ d.cta2_url }}">{{ d.cta2_label }}</a>{% endif %}</div>{% endif %}
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,27 @@
+{% from "partials/macros.njk" import csrfField %}
+<section class="section tone-cream">
+  <div class="container">
+    {% set headClass = 'center' %}{% include "blocks/_head.njk" %}
+    {% for g in b.groups %}
+    <div class="mb-3">
+      {% if b.groups.length > 1 %}<h3 class="mb-2">{{ g.label }}</h3>{% endif %}
+      <div class="pass-grid cols-3">
+        {% for p in g.plans %}
+        <form class="pass {% if p.badge == 'Best Value' %}featured{% endif %}" method="post" action="/cart/add">
+          {% if p.badge %}<span class="badge">{{ p.badge }}</span>{% endif %}
+          <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="type" value="plan"><input type="hidden" name="id" value="{{ p.id }}">
+          <span class="pname">{{ p.name }}</span>
+          <span class="per">{{ p.price | moneyPlain }}{% if p.compare_at_price %} <small style="text-decoration:line-through">{{ p.compare_at_price | moneyPlain }}</small>{% endif %}</span>
+          <span class="total">{{ (p.price / p.units) | moneyPlain }} a month</span>
+          <span class="desc">{{ p.tagline }}{% if p.setup_fee > 0 %} One-time {{ p.setup_fee | moneyPlain }} setup for first-time customers.{% endif %}</span>
+          <label class="f small" style="font-weight:500">Start date<input type="date" name="start_date" value="{{ now() | date('yyyy-LL-dd') }}" min="{{ now() | date('yyyy-LL-dd') }}"></label>
+          {% if p.category == 'mailbox_business' %}<label class="f small" style="font-weight:500">Business name<input type="text" name="business_name" placeholder="Your company LLC"></label>{% endif %}
+          <button class="btn {{ 'btn-primary' if p.badge == 'Best Value' else 'btn-dark' }} btn-block mt-1" type="submit">Reserve Mailbox</button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% if d.note %}<p class="small muted center">{{ d.note }}</p>{% endif %}
+  </div>
+</section>

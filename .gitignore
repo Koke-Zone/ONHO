@@ -1,0 +1,7 @@
+node_modules/
+data/
+backups/
+logs/
+.env
+public/uploads/**/*
+!public/uploads/**/.gitkeep

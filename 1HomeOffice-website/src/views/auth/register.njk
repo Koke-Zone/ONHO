@@ -1,0 +1,18 @@
+{% extends "auth/_shell.njk" %}
+{% block form %}
+<h2 style="font-size:1.7rem">Create your account</h2>
+<p class="muted">Free — takes under a minute.</p>
+<form method="post" action="/register" class="fgrid mt-2">
+  <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+  <label class="f">First name<input type="text" name="first_name" required autocomplete="given-name"></label>
+  <label class="f">Last name<input type="text" name="last_name" autocomplete="family-name"></label>
+  <label class="f full">Email<input type="email" name="email" required autocomplete="email" value="{{ email }}"></label>
+  <label class="f full">Mobile <span class="hint">for booking confirmations &amp; package alerts</span><input type="tel" name="phone" autocomplete="tel" placeholder="(212) 555-1234"></label>
+  <label class="f full">Company <span class="hint">optional</span><input type="text" name="company" autocomplete="organization"></label>
+  <label class="f full">Password <span class="hint">at least 8 characters</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label class="check full"><input type="checkbox" name="marketing" value="on"> Send me occasional offers by email.</label>
+  <label class="check full"><input type="checkbox" name="whatsapp" value="on"> Yes, I’d like updates from 1HomeOffice via WhatsApp.</label>
+  <div class="full"><button class="btn btn-primary btn-lg btn-block" type="submit">Create Account</button></div>
+</form>
+<p class="center small mt-2">Already registered? <a href="/login{{ '?next=' + next if next }}"><strong>Sign in</strong></a></p>
+{% endblock %}

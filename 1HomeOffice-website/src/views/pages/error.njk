@@ -1,0 +1,9 @@
+{% extends "layout.njk" %}
+{% block main %}
+<section class="section"><div class="narrow center">
+  <span class="eyebrow">{{ code or 'Notice' }}</span>
+  <h1 style="font-size:clamp(2rem,4vw,3rem)">{{ title }}</h1>
+  <p class="lead" style="margin-inline:auto">{{ message }}</p>
+  <div class="btn-row mt-3" style="justify-content:center"><a class="btn btn-primary" href="/">Go to Home</a><a class="btn btn-ghost" href="/contact-us">Contact Us</a></div>
+</div></section>
+{% endblock %}

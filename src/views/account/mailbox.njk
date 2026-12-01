@@ -1,0 +1,51 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% from "partials/macros.njk" import chip %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Mailbox</span><h1>My Mailbox</h1></div></div>
+{% if not subs.length %}
+<div class="panel empty">{{ icon('mail') }}<h3>No mailbox yet</h3><p>A real Chelsea street address — we sign for every carrier and text you when something arrives.</p><div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="/personal-mailboxes#plans">Personal Mailbox</a><a class="btn btn-ghost" href="/business-mailboxes#plans">Business Mailbox</a></div></div>
+{% endif %}
+{% for s in subs %}
+<div class="grid mb-3" style="grid-template-columns:1fr 1.2fr;align-items:start">
+  <div>
+    <div class="address-card">
+      <div class="small" style="opacity:.75;letter-spacing:.12em;text-transform:uppercase">{{ 'Business' if s.kind == 'business' else 'Personal' }} Mailbox</div>
+      {% if s.mailbox_number %}<div class="box mt-1">#{{ s.mailbox_number }}</div><div class="addr">{% if s.business_name %}{{ s.business_name }}<br>{% endif %}{{ s.address }}</div>
+      {% else %}<div class="addr mt-1">Awaiting activation</div><p style="color:#CFCBC4" class="small mt-1">Bring a government-issued photo ID to 245 8th Avenue. We complete USPS Form 1583 with you and assign your box number on the spot.</p>{% endif %}
+    </div>
+    <div class="panel mt-2">
+      <dl class="kv"><dt>Status</dt><dd>{{ chip(s.status) }}</dd><dt>Plan</dt><dd>{{ s.plan_name }}</dd><dt>Term</dt><dd>{{ s.start_date | date('LLL d, yyyy') }} – {{ s.end_date | date('LLL d, yyyy') }}</dd>{% if s.status == 'active' %}<dt>Days left</dt><dd>{{ s.days_left }}</dd>{% endif %}</dl>
+      {% if s.status in ['active','expired','pending_setup'] %}
+      <form method="post" action="/account/mailbox/{{ s.id }}/renew" class="mt-2 flex"><input type="hidden" name="_csrf" value="{{ csrf }}">
+        <select name="plan_id" style="flex:1;min-width:180px">{% for p in plans %}{% if (p.category == 'mailbox_business') == (s.kind == 'business') %}<option value="{{ p.id }}" {% if p.id == s.plan_id %}selected{% endif %}>{{ p.name }} — {{ p.price | moneyPlain }}</option>{% endif %}{% endfor %}</select>
+        <button class="btn btn-primary" type="submit">{{ 'Renew' if s.status != 'expired' else 'Reactivate' }}</button></form>
+      <form method="post" action="/account/mailbox/{{ s.id }}/auto-renew" class="mt-2"><input type="hidden" name="_csrf" value="{{ csrf }}">
+        <label class="toggle"><input type="checkbox" name="auto_renew" {% if s.auto_renew %}checked{% endif %} data-autosubmit><span class="sw"></span>Remind me to renew (30, 14 &amp; 7 days before)</label></form>
+      {% endif %}
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2>Mail &amp; packages</h2>{% if s.items.length %}<button class="btn btn-ghost btn-sm" type="button" data-open="#fwd-{{ s.id }}">{{ icon('truck') }} Request forwarding</button>{% endif %}</div>
+      {% if s.items.length %}
+      <div class="table-wrap"><table class="t"><thead><tr><th>Item</th><th>Received</th><th>Status</th></tr></thead><tbody>
+        {% for it in s.items %}<tr><td><strong>{{ it.item_type | replace('_',' ') | titleCase }}</strong>{% if it.carrier %} · {{ it.carrier }}{% endif %}{% if it.tracking %}<div class="small muted">{{ it.tracking }}</div>{% endif %}</td><td>{{ it.received_at | datetime }}</td><td>{{ chip(it.status, 'Ready for pickup' if it.status == 'awaiting_pickup' else '') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% else %}<div class="empty">{{ icon('box') }}<p>Nothing yet. We’ll text and email you the moment something arrives.</p></div>{% endif %}
+    </div>
+    <div class="panel">
+      <h2>Who can collect</h2>
+      <p class="small muted">Photo ID is required at pickup. Add anyone else you authorize (one per line).</p>
+      <form method="post" action="/account/mailbox/{{ s.id }}/names"><input type="hidden" name="_csrf" value="{{ csrf }}"><textarea name="names" rows="3">{{ s.names | join('\n') }}</textarea><button class="btn btn-ghost btn-sm mt-1" type="submit">Save Names</button></form>
+    </div>
+  </div>
+</div>
+<dialog class="modal" id="fwd-{{ s.id }}"><form method="post" action="/account/mailbox/{{ s.id }}/forward"><input type="hidden" name="_csrf" value="{{ csrf }}"><div class="mbody"><h3>Forward my mail</h3><p class="small muted">We’ll confirm the carrier and cost before shipping.</p>
+  <label class="f">Forward to address<textarea name="address" required rows="3"></textarea></label>
+  <label class="f mt-1">Which items?<input type="text" name="items" value="All waiting items"></label>
+  <label class="f mt-1">Speed<select name="speed"><option>Standard</option><option>Express</option><option>Overnight</option></select></label></div>
+  <div class="mfoot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-dark" type="submit">Send Request</button></div></form></dialog>
+{% endfor %}
+<style>@media(max-width:1100px){.portal-main .grid[style]{grid-template-columns:1fr!important}}</style>
+{% endblock %}

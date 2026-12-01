@@ -1,0 +1,7 @@
+<section class="section tight">
+  <div class="container">
+    {% set headClass = 'center' %}{% include "blocks/_head.njk" %}
+    {% if d.text %}<p class="lead center" style="margin:-20px auto 28px">{{ d.text }}</p>{% endif %}
+    <div class="video-frame"><video src="{{ d.src }}" {% if d.poster %}poster="{{ d.poster }}"{% endif %} controls muted playsinline preload="metadata"></video></div>
+  </div>
+</section>

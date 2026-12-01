@@ -1,0 +1,7 @@
+<input type="hidden" name="__json">
+<div data-je>
+  <script type="application/json" data-schema>{{ jeFields | json }}</script>
+  <script type="application/json" data-value>{{ jeValue | json }}</script>
+  <script type="application/json" data-lookups>{{ (jeLookups or {}) | json }}</script>
+  <div class="je" data-je-fields><p class="muted">Loading editor…</p></div>
+</div>

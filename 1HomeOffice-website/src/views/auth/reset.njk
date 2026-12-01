@@ -1,0 +1,7 @@
+{% extends "auth/_shell.njk" %}
+{% block form %}
+<h2 style="font-size:1.7rem">Choose a new password</h2>
+<form method="post" class="stack mt-2"><input type="hidden" name="_csrf" value="{{ csrf }}">
+  <label class="f">New password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <button class="btn btn-primary btn-lg btn-block" type="submit">Save Password</button></form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ page.title }}</h1><p><a href="/{{ page.slug }}{{ '?preview=1' if page.status == 'draft' }}" target="_blank">1homeoffice.com/{{ page.slug }} ↗</a></p></div>{{ chip('approved' if page.status == 'published' else 'pending', page.status) }}</div>
+<div class="a-grid a-g21">
+  <div>
+    <div class="pb-list">
+      {% for b in blocks %}
+      <div class="pb-item {% if not b.is_visible %}hidden-block{% endif %}" id="block-{{ b.id }}">
+        <span class="idx">{{ loop.index }}</span>
+        <div><div class="t">{{ b.label }}{% if not b.is_visible %} <span class="chip">hidden</span>{% endif %}</div><div class="s">{{ b.summary | truncate(110) }}</div></div>
+        <div class="a-actions">
+          <a class="btn btn-dark btn-xs" href="/admin/blocks/{{ b.id }}">Edit</a>
+          {% for a, l, t in [['up','↑','Move up'],['down','↓','Move down'],['toggle',('Hide' if b.is_visible else 'Show'),'Show / hide'],['duplicate','⧉','Duplicate']] %}
+          <form method="post" action="/admin/blocks/{{ b.id }}/{{ a }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-xs" title="{{ t }}" aria-label="{{ t }}">{{ l }}</button></form>
+          {% endfor %}
+          <form method="post" action="/admin/blocks/{{ b.id }}/delete" data-confirm="Delete this block? This can’t be undone."><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-xs" title="Delete" aria-label="Delete" style="color:var(--err)">✕</button></form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="a-card mt-2"><h2>Add a block</h2>
+      <form method="post" action="/admin/pages/{{ page.id }}/blocks"><input type="hidden" name="_csrf" value="{{ csrf }}">
+      {% for g, items in blockGroups %}<p class="small muted mt-1 mb-0" style="font-weight:600">{{ g }}</p><div class="add-grid mt-1">{% for it in items %}<button name="type" value="{{ it.key }}">+ {{ it.label }}</button>{% endfor %}</div>{% endfor %}
+      </form></div>
+  </div>
+  <div>
+    <form class="a-card" method="post" action="/admin/pages/{{ page.id }}/meta"><h2>Page settings &amp; SEO</h2><input type="hidden" name="_csrf" value="{{ csrf }}">
+      <div class="stack">
+        <label class="f">Title<input type="text" name="title" value="{{ page.title }}" required></label>
+        <label class="f">URL<input type="text" name="slug" value="{{ page.slug }}" {% if page.slug == '' %}disabled{% endif %}></label>
+        <label class="f">SEO title <span class="hint">~60 characters</span><input type="text" name="meta_title" value="{{ page.meta_title }}" maxlength="200"></label>
+        <label class="f">Meta description <span class="hint">~155 characters</span><textarea name="meta_description" rows="3" maxlength="400">{{ page.meta_description }}</textarea></label>
+        <label class="f">Social share image URL<input type="text" name="og_image" value="{{ page.og_image }}"></label>
+        <label class="f">Status<select name="status"><option value="published">Published</option><option value="draft" {% if page.status == 'draft' %}selected{% endif %}>Draft (hidden)</option></select></label>
+        <label class="check"><input type="checkbox" name="in_sitemap" {% if page.in_sitemap %}checked{% endif %}> Include in sitemap.xml</label>
+        <button class="btn btn-primary btn-sm">Save settings</button>
+      </div></form>
+    {% if can(admin, 'owner') and page.slug != '' %}<form class="a-card" method="post" action="/admin/pages/{{ page.id }}/delete" data-confirm="Delete this whole page?"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-sm" style="color:var(--err)">Delete page</button></form>{% endif %}
+  </div>
+</div>
+{% endblock %}

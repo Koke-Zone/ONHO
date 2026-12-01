@@ -1,0 +1,31 @@
+{% extends "layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% block main %}
+<div class="container" style="max-width:860px">
+  <div class="card mt-4">
+    {% if order.status == 'pending_payment' %}
+    <div class="success-hero"><h1 style="font-size:2rem">Payment not completed</h1><p class="muted">Your order is saved. You can finish paying any time.</p><a class="btn btn-primary" href="/checkout/pay/{{ order.number }}">Complete Payment</a></div>
+    {% else %}
+    <div class="success-hero">
+      <div class="tick">{{ icon('check') }}</div>
+      <h1 style="font-size:clamp(1.8rem,3.4vw,2.4rem)">Thank you, {{ customer.first_name }}!</h1>
+      <p class="lead" style="margin-inline:auto">Payment received for order <strong>{{ order.number }}</strong>. A receipt is on its way to {{ customer.email }}{% if customer.phone and customer.notify_sms %} and a text to your phone{% endif %}.</p>
+    </div>
+    <div class="grid cols-{{ kinds.length if kinds.length < 3 else 3 }} mt-2">
+      {% if 'pass' in kinds %}
+      <div class="card" style="background:var(--ink);color:#fff;border:0">
+        <span class="eyebrow">Next step</span><h3 style="color:#fff">Book your space</h3>
+        <p style="color:#CFCBC4">Your pass is in your wallet. Choose a date and time — we confirm within 24 hours.</p>
+        <a class="btn btn-primary btn-block" href="/account/book">{{ icon('calendar') }} Bookings</a>
+      </div>{% endif %}
+      {% if 'mailbox' in kinds %}
+      <div class="card"><span class="eyebrow">Next step</span><h3>Activate your mailbox</h3><p class="muted">Bring a government-issued photo ID to 245 8th Avenue. We’ll assign your box number and text you your new address.</p><a class="btn btn-ghost btn-block" href="/account/mailbox">View Mailbox</a></div>{% endif %}
+      {% if 'product' in kinds %}
+      <div class="card"><span class="eyebrow">What happens now</span><h3>We’re preparing your order</h3><p class="muted">We’ll text you as soon as it’s ready for pickup at 245 8th Avenue{% if order.fulfillment == 'delivery' %}, or contact you with delivery options{% endif %}.</p><a class="btn btn-ghost btn-block" href="/account/orders/{{ order.number }}">Track Order</a></div>{% endif %}
+      {% if 'booking' in kinds %}
+      <div class="card"><span class="eyebrow">Booking</span><h3>Request received</h3><p class="muted">Your booking is paid and with our team for confirmation (within 24 hours).</p><a class="btn btn-ghost btn-block" href="/account/bookings">My Bookings</a></div>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

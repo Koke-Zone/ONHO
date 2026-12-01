@@ -1,0 +1,27 @@
+{% from "partials/macros.njk" import media %}
+{% from "partials/icons.njk" import icon %}
+{% set style = d.style or 'icon' %}
+<section class="section tone-{{ d.tone or 'white' }}">
+  <div class="container">
+    {% set headClass = '' %}{% include "blocks/_head.njk" %}
+    <div class="grid cols-{{ d.columns or 3 }}">
+      {% for it in d.items %}
+        {% if style == 'image' %}
+        <a class="img-card" href="{{ it.link_url or '#' }}" {% if it.link_url and 'http' in it.link_url %}target="_blank" rel="noopener"{% endif %}>
+          <div class="media">{{ media(it.image, it.title) }}</div>
+          <div class="body"><h3>{{ it.title }}</h3><p>{{ it.text }}</p>{% if it.link_label %}<span class="link-arrow">{{ it.link_label }} →</span>{% endif %}</div>
+        </a>
+        {% else %}
+        <div class="card feature hover">
+          {% if style == 'numbered' %}<div class="num">{{ '0' if loop.index < 10 }}{{ loop.index }}</div>
+          {% elif style == 'icon' %}<div class="ico">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy">{% else %}{{ icon(['shield','star','clock','check','users','box','light','coffee','pin'][loop.index0 % 9]) }}{% endif %}</div>{% endif %}
+          {% if it.title %}<h3>{{ it.title }}</h3>{% endif %}
+          <p>{{ it.text }}</p>
+          {% if it.link_label %}<p class="mt-2"><a class="link-arrow" href="{{ it.link_url }}">{{ it.link_label }} →</a></p>{% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if d.cta1_label %}<div class="center mt-4"><a class="btn btn-primary" href="{{ d.cta1_url }}">{{ d.cta1_label }}</a></div>{% endif %}
+  </div>
+</section>

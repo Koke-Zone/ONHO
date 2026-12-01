@@ -1,0 +1,6 @@
+<section class="section tight">
+  <div class="container">
+    {% if d.title %}<div class="section-head"><h2>{{ d.title }}</h2></div>{% endif %}
+    <div class="info-cols">{% for it in d.items %}<div class="card"><h3>{{ it.title }}</h3><div class="prose small">{{ it.body | md }}</div></div>{% endfor %}</div>
+  </div>
+</section>

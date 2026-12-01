@@ -1,0 +1,7 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Activity log</h1><p>Who changed what — approvals, refunds, content edits and settings.</p></div></div>
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t"><thead><tr><th>When</th><th>Staff</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>
+{% for l in rows %}<tr><td class="small">{{ l.created_at | datetime }}</td><td>{{ l.admin_name }}</td><td><code>{{ l.action }}</code></td><td class="small">{% if l.entity == 'booking' %}<a href="/admin/bookings/{{ l.entity_id }}">booking #{{ l.entity_id }}</a>{% elif l.entity == 'order' %}<a href="/admin/orders/{{ l.entity_id }}">order #{{ l.entity_id }}</a>{% elif l.entity == 'customer' %}<a href="/admin/customers/{{ l.entity_id }}">customer #{{ l.entity_id }}</a>{% else %}{{ l.entity }} {{ l.entity_id }}{% endif %}</td><td class="small muted">{{ l.details | truncate(120) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

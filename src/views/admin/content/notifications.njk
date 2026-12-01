@@ -1,0 +1,9 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Notification log</h1><p>Every email and text the system sends. Email: <strong>{{ 'live' if emailOn else 'simulated' }}</strong> · SMS: <strong>{{ 'live' if smsOn else 'simulated' }}</strong></p></div><a class="btn btn-ghost btn-sm" href="/admin/templates">Edit templates</a></div>
+<div class="a-grid a-g4 mb-2">{% for k in ['sent','simulated','skipped','failed'] %}<div class="kpi"><div class="l">{{ k }}</div><div class="v">{{ stats[k] or 0 }}</div></div>{% endfor %}</div>
+<form class="a-filters"><select name="channel"><option value="">Email &amp; SMS</option>{% for c in ['email','sms','inapp'] %}<option {% if f.channel == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select><select name="status"><option value="">Any status</option>{% for c in ['sent','simulated','skipped','failed'] %}<option {% if f.status == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select><input type="search" name="q" value="{{ f.q }}" placeholder="Recipient or event"><button class="btn btn-dark btn-sm">Filter</button></form>
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t"><thead><tr><th>When</th><th>Channel</th><th>Event</th><th>To</th><th>Subject / text</th><th>Status</th></tr></thead><tbody>
+{% for n in rows %}<tr><td class="small">{{ n.created_at | datetime }}</td><td>{{ n.channel | upper }}</td><td class="small">{{ n.event }}</td><td class="small">{{ n.first_name }} {{ n.last_name }}<br><span class="muted">{{ n.to_address }}</span></td><td><a class="small" href="/admin/notifications/{{ n.id }}">{{ (n.subject or n.body) | truncate(70) }}</a></td><td>{{ chip(n.status) }}{% if n.error %}<div class="small" style="color:var(--err)">{{ n.error | truncate(60) }}</div>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted" style="padding:24px">Nothing sent yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

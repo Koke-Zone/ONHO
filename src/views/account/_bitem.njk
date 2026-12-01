@@ -1,0 +1,6 @@
+{% from "partials/macros.njk" import chip %}
+<a class="bitem" href="/account/bookings/{{ bk.ref }}">
+  <div class="date"><div><span>{{ bk.start_at | date('LLL') }}</span><b>{{ bk.start_at | date('d') }}</b><span>{{ bk.start_at | date('ccc') }}</span></div></div>
+  <div><div class="t">{{ bk.space_name }}</div><div class="s">{{ bk.start_at | time }} – {{ bk.end_at | time }} · {{ bk.ref }}{% if bk.guests %} · +{{ bk.guests }} guest{{ 's' if bk.guests > 1 }}{% endif %}</div></div>
+  <div>{{ chip(bk.status, {'pending':'Awaiting confirmation','approved':'Confirmed','awaiting_payment':'Payment due','inquiry':'Inquiry sent','quoted':'Quote ready','no_show':'No-show'}[bk.status] or bk.status) }}</div>
+</a>

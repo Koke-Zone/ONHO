@@ -1,0 +1,43 @@
+{% from "partials/macros.njk" import media %}
+{% set style = d.style or 'full' %}
+{% if style == 'split' %}
+<section class="hero hero-split">
+  <div class="container">
+    <div>
+      {% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}
+      <h1>{{ d.title }} {% if d.title_accent %}<span class="accent" style="display:block">{{ d.title_accent }}</span>{% endif %}</h1>
+      {% if d.text %}<p class="lead">{{ d.text }}</p>{% endif %}
+      <div class="btn-row mt-3">
+        {% if d.cta1_label %}<a class="btn btn-primary btn-lg" href="{{ d.cta1_url }}">{{ d.cta1_label }} <span class="arrow">→</span></a>{% endif %}
+        {% if d.cta2_label %}<a class="btn btn-ghost btn-lg" href="{{ d.cta2_url }}" {% if 'http' in d.cta2_url %}target="_blank" rel="noopener"{% endif %}>{{ d.cta2_label }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="split-media">{{ media(d.media, d.title, '', true) }}</div>
+  </div>
+</section>
+{% elif style == 'compact' %}
+<section class="hero hero-compact">
+  <div class="container">
+    {% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}
+    <h1>{{ d.title }}{% if d.title_accent %} <span class="accent">{{ d.title_accent }}</span>{% endif %}</h1>
+    {% if d.text %}<p class="lead">{{ d.text }}</p>{% endif %}
+    {% if d.cta1_label or d.cta2_label %}<div class="btn-row mt-2">
+      {% if d.cta1_label %}<a class="btn btn-primary" href="{{ d.cta1_url }}">{{ d.cta1_label }}</a>{% endif %}
+      {% if d.cta2_label %}<a class="btn btn-ghost" href="{{ d.cta2_url }}">{{ d.cta2_label }}</a>{% endif %}
+    </div>{% endif %}
+  </div>
+</section>
+{% else %}
+<section class="hero hero-full">
+  <div class="hero-media">{{ media(d.media, d.title, '', true) }}</div>
+  <div class="container">
+    {% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}
+    <h1>{{ d.title }} {% if d.title_accent %}<span class="accent">{{ d.title_accent }}</span>{% endif %}</h1>
+    {% if d.text %}<p class="lead">{{ d.text }}</p>{% endif %}
+    <div class="btn-row">
+      {% if d.cta1_label %}<a class="btn btn-primary btn-lg" href="{{ d.cta1_url }}">{{ d.cta1_label }} <span class="arrow">→</span></a>{% endif %}
+      {% if d.cta2_label %}<a class="btn btn-outline-light btn-lg" href="{{ d.cta2_url }}" {% if 'http' in d.cta2_url %}target="_blank" rel="noopener"{% endif %}>{{ d.cta2_label }}</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

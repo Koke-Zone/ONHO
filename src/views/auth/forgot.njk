@@ -1,0 +1,9 @@
+{% extends "auth/_shell.njk" %}
+{% block form %}
+<h2 style="font-size:1.7rem">Reset your password</h2>
+<p class="muted">We’ll email you a link that works for one hour.</p>
+<form method="post" action="/forgot" class="stack mt-2"><input type="hidden" name="_csrf" value="{{ csrf }}">
+  <label class="f">Email<input type="email" name="email" required autocomplete="email"></label>
+  <button class="btn btn-primary btn-lg btn-block" type="submit">Send Reset Link</button></form>
+<p class="center small mt-2"><a href="/login">Back to sign in</a></p>
+{% endblock %}

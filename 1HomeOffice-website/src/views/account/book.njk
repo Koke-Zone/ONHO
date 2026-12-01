@@ -1,0 +1,71 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% block portal %}
+<div class="portal-head">
+  <div><span class="eyebrow">{{ 'Reschedule ' + reschedule.ref if reschedule else 'Book a Space' }}</span><h1>{{ 'Pick a new time' if reschedule else 'Where would you like to work?' }}</h1><p class="muted mb-0">Real-time availability. Bookings are confirmed by our team within 24 hours.</p></div>
+</div>
+<div class="bk" data-booker>
+  <script type="application/json" data-bk-data>{{ { spaces: spaces, wallet: wallet, rules: rules, preselect: preselect, reschedule: ({ ref: reschedule.ref, space_id: reschedule.space_id, units: reschedule.units, category: reschedule.category } if reschedule else none) } | json }}</script>
+  <div>
+    <section class="bk-step" data-s="cat">
+      <h2><span class="n">1</span> What do you need?</h2>
+      <div class="cat-cards">
+        {% for key, meta in {'workstation': ['Workstation','A focused desk for one'], 'alcove': ['Private Alcove','Semi-private, you + 1 guest'], 'meeting': ['Meeting Room','Private room, billed hourly']} %}
+        {% set w = wallet[key] %}
+        <button type="button" class="cat-card" data-cat="{{ key }}">
+          <div class="t">{{ meta[0] }}</div><div class="s">{{ meta[1] }}</div>
+          <span class="bal {% if not w.remaining %}zero{% endif %}">{% if w.remaining %}{{ w.remaining | num }} {{ 'hours' if key == 'meeting' else 'days' }} available{% else %}{{ 'Pay hourly or buy a pack' if key == 'meeting' else 'No pass yet' }}{% endif %}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="callout warn mt-2" data-nopass hidden>{{ icon('info') }}<span>You don’t have a pass for this space yet. <a data-buy-link href="/plans/daypass#passes"><strong>Buy a pass</strong></a> — it lands in your wallet instantly and you’ll come right back here.</span></div>
+    </section>
+    <section class="bk-step locked" data-s="space">
+      <h2><span class="n">2</span> Choose your space</h2>
+      <div class="room-cards" data-rooms></div>
+    </section>
+    <section class="bk-step locked" data-s="date">
+      <h2><span class="n">3</span> Pick a date</h2>
+      <div class="cal" data-cal>
+        <div class="cal-head"><button type="button" data-cal-prev aria-label="Previous month">‹</button><strong data-cal-title></strong><button type="button" data-cal-next aria-label="Next month">›</button></div>
+        <div class="cal-grid" data-cal-grid></div>
+      </div>
+    </section>
+    <section class="bk-step locked" data-s="time">
+      <h2><span class="n">4</span> Pick a time</h2>
+      <div data-dur-wrap class="mb-2">
+        <div class="f mb-1" data-dur-label>How long?</div>
+        <div class="duration" data-dur></div>
+      </div>
+      <div class="slots" data-slots><p class="muted small">Choose a date to see open times.</p></div>
+      <p class="small muted mt-1" data-hours-note></p>
+    </section>
+    <section class="bk-step locked" data-s="details">
+      <h2><span class="n">5</span> Final details</h2>
+      <div class="fgrid">
+        <label class="f" data-guests-wrap>Guests joining you <span class="hint" data-guest-hint></span><select name="guests" data-guests></select></label>
+        <label class="f full">Notes for our team <span class="hint">Optional — setup, AV, accessibility…</span><textarea data-notes rows="3"></textarea></label>
+      </div>
+      <div class="mt-2" data-paywrap hidden>
+        <div class="f mb-1">How would you like to pay?</div>
+        <div class="choice-grid" style="grid-template-columns:1fr 1fr">
+          <label class="choice"><input type="radio" name="pay" value="pass" data-pay><span data-pay-pass>Use meeting hours</span></label>
+          <label class="choice"><input type="radio" name="pay" value="paid" data-pay><span data-pay-paid>Pay hourly rate</span></label>
+        </div>
+      </div>
+    </section>
+  </div>
+  <aside class="bk-summary panel">
+    <h2 style="font-size:1.15rem;margin-bottom:12px">Your booking</h2>
+    <div class="line"><span>Space</span><span data-sum-space>—</span></div>
+    <div class="line"><span>Date</span><span data-sum-date>—</span></div>
+    <div class="line"><span>Time</span><span data-sum-time>—</span></div>
+    <div class="line"><span>Uses</span><span data-sum-uses>—</span></div>
+    <div class="line"><span>Left after</span><span data-sum-left>—</span></div>
+    <p class="err-text mt-2" data-bk-error hidden></p>
+    <button class="btn btn-primary btn-lg btn-block mt-2" type="button" data-bk-submit disabled>{{ 'Confirm New Time' if reschedule else 'Request Booking' }}</button>
+    <div class="callout mt-2 small">{{ icon('shield') }}<span>Free changes &amp; cancellation up to {{ rules.cancel_window_hours }} hours before. You’ll get an email &amp; text when it’s confirmed, plus reminders the day before and 1 hour before.</span></div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/js/book.js" defer></script>{% endblock %}

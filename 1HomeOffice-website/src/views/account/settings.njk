@@ -1,0 +1,35 @@
+{% extends "account/_layout.njk" %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Settings</span><h1>Account Settings</h1></div></div>
+<form class="panel" method="post" action="/account/settings/profile">
+  <h2>Profile</h2>
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <div class="fgrid mt-2">
+    <label class="f">First name<input type="text" name="first_name" value="{{ customer.first_name }}" required></label>
+    <label class="f">Last name<input type="text" name="last_name" value="{{ customer.last_name }}"></label>
+    <label class="f">Email<input type="email" value="{{ customer.email }}" disabled></label>
+    <label class="f">Mobile<input type="tel" name="phone" value="{{ customer.phone }}" placeholder="(212) 555-1234"></label>
+    <label class="f full">Company<input type="text" name="company" value="{{ customer.company }}"></label>
+    <label class="f full">Address<input type="text" name="address_line1" value="{{ customer.address_line1 }}"></label>
+    <label class="f">City<input type="text" name="city" value="{{ customer.city }}"></label>
+    <div class="fgrid" style="gap:12px"><label class="f">State<input type="text" name="state" value="{{ customer.state }}"></label><label class="f">ZIP<input type="text" name="zip" value="{{ customer.zip }}"></label></div>
+  </div>
+  <button class="btn btn-primary mt-2" type="submit">Save Profile</button>
+</form>
+<form class="panel" method="post" action="/account/settings/notifications" id="notifications">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <h2>How we keep you posted</h2>
+  <div class="pref-row"><div><strong>Email</strong><p>Booking confirmations, receipts, reminders and package alerts.</p></div><label class="toggle"><input type="checkbox" name="notify_email" {% if customer.notify_email %}checked{% endif %}><span class="sw"></span></label></div>
+  <div class="pref-row"><div><strong>Text messages (SMS)</strong><p>Confirmations, 1-day and 1-hour reminders, “package arrived” alerts.{% if not customer.phone %} Add a mobile number above to receive texts.{% endif %}</p></div><label class="toggle"><input type="checkbox" name="notify_sms" {% if customer.notify_sms %}checked{% endif %}><span class="sw"></span></label></div>
+  <div class="pref-row"><div><strong>Offers &amp; news</strong><p>Occasional promotions by email.</p></div><label class="toggle"><input type="checkbox" name="notify_marketing" {% if customer.notify_marketing %}checked{% endif %}><span class="sw"></span></label></div>
+  <div class="pref-row"><div><strong>WhatsApp updates</strong><p>Exclusive offers via WhatsApp.</p></div><label class="toggle"><input type="checkbox" name="whatsapp_opt_in" {% if customer.whatsapp_opt_in %}checked{% endif %}><span class="sw"></span></label></div>
+  <p class="small muted">Password resets and receipts are always sent by email.</p>
+  <button class="btn btn-primary" type="submit">Save Preferences</button>
+</form>
+<form class="panel" method="post" action="/account/settings/password" id="password">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <h2>Password</h2>
+  <div class="fgrid mt-2"><label class="f">Current password<input type="password" name="current" required autocomplete="current-password"></label><label class="f">New password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label></div>
+  <button class="btn btn-dark mt-2" type="submit">Change Password</button>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "layout.njk" %}
+{% from "partials/macros.njk" import productCard %}
+{% block main %}
+<section class="hero hero-compact"><div class="container">
+  <nav class="breadcrumbs" style="padding:0 0 14px"><a href="/">Home</a><span>/</span><a href="/office-retail">Office Retail</a>{% if cat %}<span>/</span>{{ cat.name }}{% endif %}</nav>
+  <h1>{{ cat.name if cat else 'All Office & Shipping Supplies' }}</h1>
+  <p class="lead">{{ cat.description if cat else 'Boxes, mailers, tape, bubble wrap and more — order online and pick up in Chelsea, or ask us to pack it for you.' }}</p>
+</div></section>
+<div class="container listing">
+  <aside class="filters" aria-label="Categories">
+    <a href="/office" class="{% if not cat %}on{% endif %}">All Products</a>
+    {% for c in cats %}<a href="/office/{{ c.slug }}" class="{% if cat and cat.id == c.id %}on{% endif %}">{{ c.name }} <small>{{ counts[c.id] or 0 }}</small></a>{% endfor %}
+  </aside>
+  <div>
+    <div class="toolbar">
+      <span class="muted">{{ products.length }} product{{ 's' if products.length != 1 }}</span>
+      <form method="get">
+        <label class="sr-only" for="q">Search</label><input id="q" type="search" name="q" value="{{ search }}" placeholder="Search supplies…" style="min-height:42px">
+        <label class="sr-only" for="sort">Sort</label>
+        <select id="sort" name="sort" data-autosubmit style="min-height:42px;width:auto">
+          {% for v, l in {'featured':'Featured','price_asc':'Price: low to high','price_desc':'Price: high to low','name':'Name'} %}<option value="{{ v }}" {% if sort == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </form>
+    </div>
+    {% if products.length %}
+    <div class="product-grid">{% for p in products %}{{ productCard(p) }}{% endfor %}</div>
+    {% else %}<div class="empty"><p>No products match “{{ search }}”.</p><a class="btn btn-ghost" href="/office">Clear search</a></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

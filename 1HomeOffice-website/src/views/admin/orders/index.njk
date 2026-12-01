@@ -1,0 +1,10 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Orders</h1><p>Paid orders from the website and the counter.</p></div><a class="btn btn-ghost btn-sm" href="/admin/transactions">Transactions →</a></div>
+<div class="a-tabs">{% for s, l in {'':'All paid','processing':'To fulfil','ready':'Ready for pickup','completed':'Completed','refunded':'Refunded','partially_refunded':'Part-refunded','pending_payment':'Unpaid / abandoned','cancelled':'Cancelled'} %}<a class="{% if f.status == s %}on{% endif %}" href="?status={{ s }}">{{ l }}</a>{% endfor %}</div>
+<form class="a-filters"><input type="hidden" name="status" value="{{ f.status }}"><input type="search" name="q" value="{{ f.q }}" placeholder="Order #, email or surname"><button class="btn btn-dark btn-sm">Search</button></form>
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Fulfilment</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>
+{% for o in rows %}<tr><td><a href="/admin/orders/{{ o.id }}">{{ o.number }}</a></td><td class="small">{{ o.created_at | datetime }}</td><td>{{ o.first_name }} {{ o.last_name }}<div class="small muted">{{ o.email }}</div></td>
+<td class="small">{% for i in o.items %}{{ i.qty }}× {{ i.name | truncate(46) }}<br>{% endfor %}</td><td class="small">{{ o.fulfillment }}</td><td>{{ chip(o.status) }}</td><td style="text-align:right"><strong>{{ o.total | money }}</strong></td></tr>
+{% else %}<tr><td colspan="7" class="muted" style="padding:24px">No orders.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

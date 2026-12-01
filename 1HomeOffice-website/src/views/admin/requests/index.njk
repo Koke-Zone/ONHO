@@ -1,0 +1,10 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Requests &amp; Inquiries</h1><p>Website forms: space & event inquiries, design requests, shipping/packing quotes, contact and mail forwarding.</p></div></div>
+<div class="a-tabs">{% for s, l in {'open':'Open','new':'New','in_progress':'In progress','quoted':'Quoted','closed':'Closed','':'All'} %}<a class="{% if f.status == s %}on{% endif %}" href="?status={{ s }}&type={{ f.type }}">{{ l }}</a>{% endfor %}</div>
+<form class="a-filters"><input type="hidden" name="status" value="{{ f.status }}"><select name="type" data-autosubmit><option value="">All types</option>{% for k, v in LABEL %}<option value="{{ k }}" {% if f.type == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></form>
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t"><thead><tr><th>Ref</th><th>Type</th><th>From</th><th>Summary</th><th>Received</th><th>Assigned</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="/admin/requests/{{ r.id }}">{{ r.ref }}</a></td><td>{{ LABEL[r.type] }}</td><td>{{ r.name }}<div class="small muted">{{ r.email }}</div></td>
+<td class="small">{{ (r.d.item or r.d.product or r.d.topic or r.d.category or r.d.address or '') | truncate(60) }}{% if r.d.date %} · {{ r.d.date }}{% endif %}</td><td class="small muted">{{ r.created_at | ago }}</td><td class="small">{{ r.assignee }}</td><td>{{ chip(r.status) }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted" style="padding:24px">Nothing here.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

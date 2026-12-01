@@ -1,0 +1,7 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ n.channel | upper }} · {{ n.event | replace('_',' ') }}</h1><p>To {{ n.to_address }} · {{ n.created_at | datetime }}</p></div>{{ chip(n.status) }}</div>
+{% if n.error %}<div class="callout warn mb-2">{{ n.error }}</div>{% endif %}
+{% if n.channel == 'email' %}<div class="a-card"><h2>{{ n.subject }}</h2><iframe class="preview-email" srcdoc="{{ html }}" title="Email preview"></iframe></div>
+{% else %}<div class="a-card"><div class="sms-bubble">{{ n.body }}</div><p class="small muted mt-1">{{ n.body.length }} characters{% if n.body.length > 160 %} · {{ ((n.body.length / 153) | round(0, 'ceil')) }} SMS segments{% endif %}</p></div>{% endif %}
+{% endblock %}

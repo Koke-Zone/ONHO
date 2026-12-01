@@ -1,0 +1,21 @@
+{% extends "layout.njk" %}
+{% from "partials/macros.njk" import media %}
+{% block main %}
+<section class="hero hero-split"><div class="container">
+  <div>
+    <span class="eyebrow">{{ project.category }} · {{ project.client }}</span>
+    <h1>{{ project.title }}</h1>
+    <p class="lead">{{ project.summary }}</p>
+    <div class="btn-row mt-3"><a class="btn btn-primary" href="/design">Start Your Project</a><a class="btn btn-ghost" href="/portfolio">All Projects</a></div>
+  </div>
+  <div class="split-media">{{ media(project.images[0], project.title, '', true) }}</div>
+</div></section>
+<section class="section"><div class="narrow prose">{{ project.body | md }}</div></section>
+{% if project.images.length > 1 %}
+<section class="section tight"><div class="container"><div class="grid cols-3">{% for im in project.images %}{% if not loop.first %}<div class="split-media"><div class="one">{{ media(im, project.title + ' photo ' + loop.index) }}</div></div>{% endif %}{% endfor %}</div></div></section>
+{% endif %}
+<section class="section tone-cream"><div class="container">
+  <div class="section-head"><h2>More Projects</h2></div>
+  <div class="grid cols-3">{% for p in others %}<a class="img-card" href="/portfolio/{{ p.slug }}"><div class="media">{{ media(p.images[0], p.title) }}</div><div class="body"><h3>{{ p.title }}</h3><p>{{ p.summary }}</p></div></a>{% endfor %}</div>
+</div></section>
+{% endblock %}

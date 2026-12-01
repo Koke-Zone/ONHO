@@ -1,0 +1,36 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% from "partials/macros.njk" import chip %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Wallet</span><h1>Passes &amp; Hours</h1><p class="muted mb-0">Passes never expire. Book days and hours whenever you need them.</p></div><a class="btn btn-primary" href="/account/book">{{ icon('calendar') }} Book a Space</a></div>
+<div class="wallet mb-3">
+  {% for key, label in {'workstation':'Workstation days','alcove':'Alcove days','meeting':'Meeting hours'} %}
+  <div class="w"><span class="lbl">{{ label }}</span><span class="val">{{ wallet[key].remaining | num }}</span><div class="act"><a class="btn btn-ghost btn-sm" href="/plans/{{ 'meetingpass' if key == 'meeting' else 'daypass' }}#passes">Buy more</a></div></div>
+  {% endfor %}
+</div>
+{% for key, label in {'workstation':'Workstation passes','alcove':'Alcove passes','meeting':'Meeting passes'} %}
+{% if wallet[key].passes.length %}
+<div class="panel">
+  <div class="panel-head"><h2>{{ label }}</h2></div>
+  <div class="table-wrap"><table class="t">
+    <thead><tr><th>Pass</th><th>Purchased</th><th>Used</th><th style="width:28%">Remaining</th><th></th></tr></thead>
+    <tbody>{% for p in wallet[key].passes %}
+      <tr>
+        <td><strong>{{ p.name }}</strong>{% if p.hours_per_unit == 12 %} <span class="chip">12-hour days</span>{% endif %}{% if p.transferred_from %}<div class="small muted">Received by transfer</div>{% endif %}</td>
+        <td>{{ p.created_at | date('LLL d, yyyy') }}</td>
+        <td>{{ p.units_used | num }} / {{ p.units_total | num }}</td>
+        <td><div class="progress"><span style="width:{{ (p.remaining / p.units_total * 100) | round }}%"></span></div><span class="small">{{ p.remaining | num }} {{ 'hrs' if p.unit == 'hour' else 'days' }} left</span></td>
+        <td style="text-align:right">{% if p.is_transferable and p.units_used == 0 and p.status == 'active' %}<button class="btn btn-ghost btn-sm" type="button" data-open="#tx-{{ p.id }}">{{ icon('transfer') }} Transfer</button>
+          <dialog class="modal" id="tx-{{ p.id }}"><form method="post" action="/account/passes/{{ p.id }}/transfer"><input type="hidden" name="_csrf" value="{{ csrf }}"><div class="mbody" style="text-align:left"><h3>Transfer {{ p.name }}</h3><p class="muted small">Under our Spaces Policy, a pack that has never been used can be assigned in full to someone you refer. They need a free 1HomeOffice account.</p><label class="f">Their account email<input type="email" name="email" required></label></div><div class="mfoot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-dark" type="submit">Transfer Pass</button></div></form></dialog>
+        {% elif p.status == 'exhausted' %}{{ chip('completed', 'Used up') }}{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endif %}
+{% endfor %}
+{% if transferred.length %}<div class="panel"><h2>Transferred</h2><ul class="small">{% for p in transferred %}<li>{{ p.name }} · {{ p.transferred_at | date }}</li>{% endfor %}</ul></div>{% endif %}
+{% if not wallet.workstation.passes.length and not wallet.alcove.passes.length and not wallet.meeting.passes.length %}
+<div class="panel empty">{{ icon('wallet') }}<h3>No passes yet</h3><p>Day Passes cover workstations and alcoves; Meeting Passes cover private rooms.</p><div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="/plans/daypass">Day Passes</a><a class="btn btn-ghost" href="/plans/meetingpass">Meeting Passes</a></div></div>
+{% endif %}
+{% endblock %}

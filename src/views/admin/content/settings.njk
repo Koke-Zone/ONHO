@@ -1,0 +1,24 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Settings</h1><p>Business details, branding, booking rules, pricing and alerts.</p></div></div>
+<div class="a-grid" style="grid-template-columns:230px 1fr;align-items:start">
+  <nav class="a-card" style="padding:8px">{% for k, s in schema %}<a href="?s={{ k }}" class="{% if section == k %}on{% endif %}" style="display:block;padding:9px 12px;border-radius:8px;text-decoration:none;font-weight:500;{% if section == k %}background:var(--ink);color:#fff{% endif %}">{{ s.label }}</a>{% endfor %}
+    <a href="?s=status" style="display:block;padding:9px 12px;border-radius:8px;text-decoration:none;font-weight:500;{% if section == 'status' %}background:var(--ink);color:#fff{% endif %}">Integrations status</a></nav>
+  <div>
+  {% if section == 'status' %}
+    <div class="a-card"><h2>Connected services</h2>
+      <dl class="a-kv"><dt>Payments</dt><dd><span class="status-dot {{ 'on' if status.stripe else 'off' }}"></span>{{ 'Stripe — live' if status.stripe else 'Demo mode — set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET' }}</dd>
+      <dt>Email</dt><dd><span class="status-dot {{ 'on' if status.smtp else 'off' }}"></span>{{ 'SMTP connected' if status.smtp else 'Simulated — set SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM' }}</dd>
+      <dt>SMS</dt><dd><span class="status-dot {{ 'on' if status.sms else 'off' }}"></span>{{ 'Twilio connected' if status.sms else 'Simulated — set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM' }}</dd>
+      <dt>Database</dt><dd>{{ status.db }}</dd></dl>
+      <p class="small muted mt-2">Credentials live in the server’s <code>.env</code> file (never in the database). See README → “Going live”.</p></div>
+  {% else %}
+    {% set s = schema[section] %}
+    <form method="post" action="/admin/settings/{{ section }}" class="a-card"><h2>{{ s.label }}</h2><input type="hidden" name="_csrf" value="{{ csrf }}">
+      {% set jeFields = s.fields %}{% set jeValue = ({ items: settings[section] } if s.wrap else (settings[section] or {})) %}{% include "admin/_je.njk" %}
+      <div class="sticky-save"><button class="btn btn-primary">Save {{ s.label | lower }}</button>{% if section == 'booking' %}<span class="small muted">Rules apply to new bookings immediately. Keep them in line with the published Spaces Policy page.</span>{% endif %}</div>
+    </form>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/macros.njk" import chip %}
+{% block portal %}
+<a class="small muted" href="/account/orders" style="text-decoration:none">← All orders</a>
+<div class="portal-head mt-1"><div><span class="eyebrow">Order</span><h1>{{ order.number }}</h1><p class="muted mb-0">Placed {{ order.created_at | datetime }}</p></div>{{ chip(order.status) }}</div>
+<div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Item</th><th>Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Total</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.name }}{% if i.file_url %}<div class="small"><a href="/files/orders/{{ i.file_url | replace('/uploads/orders/', '') }}">Your file</a></div>{% endif %}</td><td>{{ i.qty }}</td><td style="text-align:right">{{ i.unit_price | money }}</td><td style="text-align:right">{{ i.line_total | money }}</td></tr>{% endfor %}
+<tr><td colspan="3" style="text-align:right">Subtotal</td><td style="text-align:right">{{ order.subtotal | money }}</td></tr>
+<tr><td colspan="3" style="text-align:right">Tax</td><td style="text-align:right">{{ order.tax | money }}</td></tr>
+<tr><td colspan="3" style="text-align:right"><strong>Total</strong></td><td style="text-align:right"><strong>{{ order.total | money }}</strong></td></tr>
+{% if order.refunded_total > 0 %}<tr><td colspan="3" style="text-align:right">Refunded</td><td style="text-align:right">−{{ order.refunded_total | money }}</td></tr>{% endif %}
+</tbody></table></div></div>
+<div class="panel"><h2>Payments</h2>{% for p in pays %}<div class="flex between small mt-1"><span>{{ p.created_at | datetime }} · {{ p.type | titleCase }} · {{ p.method_label }}</span><span>{{ chip(p.status) }} {{ ('−' if p.type == 'refund') }}{{ p.amount | money }}</span></div>{% else %}<p class="muted small">No payment yet.</p>{% endfor %}
+<button class="btn btn-ghost btn-sm mt-2" type="button" data-print>Print receipt</button></div>
+{% endblock %}

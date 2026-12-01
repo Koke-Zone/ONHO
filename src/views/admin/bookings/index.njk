@@ -1,0 +1,36 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Bookings</h1><p>Approve requests, manage changes and keep the day running.</p></div><div class="a-actions"><a class="btn btn-ghost btn-sm" href="/admin/bookings/calendar">Calendar view</a><a class="btn btn-primary btn-sm" href="/admin/bookings/new">New booking</a></div></div>
+<div class="a-tabs">
+  {% for s, l in {'':'All','pending':'Needs approval','inquiry':'Event inquiries','quoted':'Quoted','approved':'Confirmed','awaiting_payment':'Awaiting payment','completed':'Completed','cancelled':'Cancelled','declined':'Declined','no_show':'No-show'} %}
+  <a class="{% if f.status == s %}on{% endif %}" href="?status={{ s }}&when={{ 'all' if s in ['completed','cancelled','declined','no_show'] else f.when }}">{{ l }}{% if s and counts[s] %}<span>{{ counts[s] }}</span>{% endif %}</a>
+  {% endfor %}
+</div>
+<form class="a-filters"><input type="hidden" name="status" value="{{ f.status }}">
+  <select name="when"><option value="upcoming" {% if f.when == 'upcoming' %}selected{% endif %}>Upcoming</option><option value="past" {% if f.when == 'past' %}selected{% endif %}>Past</option><option value="all" {% if f.when == 'all' %}selected{% endif %}>All dates</option></select>
+  <select name="space"><option value="">All spaces</option>{% for s in spaces %}<option value="{{ s.id }}" {% if f.space == s.id | string %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Ref, name or email">
+  <button class="btn btn-dark btn-sm" type="submit">Filter</button>
+</form>
+<form method="post" action="/admin/bookings/bulk-approve" class="a-card" style="padding:0;overflow:hidden">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <div style="overflow-x:auto"><table class="a-t">
+    <thead><tr><th><input type="checkbox" data-check-all aria-label="Select all"></th><th>Ref</th><th>When</th><th>Space</th><th>Customer</th><th>Paid with</th><th>Status</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for b in rows %}
+    <tr>
+      <td>{% if b.status == 'pending' %}<input type="checkbox" name="ids" value="{{ b.id }}" aria-label="Select {{ b.ref }}">{% endif %}</td>
+      <td><a href="/admin/bookings/{{ b.id }}">{{ b.ref }}</a></td>
+      <td>{{ b.start_at | date('ccc, LLL d') }}<div class="small muted">{{ b.start_at | time }} – {{ b.end_at | time }}</div></td>
+      <td>{{ b.space_name }}{% if b.guests %} <span class="small muted">+{{ b.guests }}</span>{% endif %}</td>
+      <td>{% if b.customer_id %}<a href="/admin/customers/{{ b.customer_id }}">{{ b.first_name }} {{ b.last_name }}</a><div class="small muted">{{ b.phone }}</div>{% endif %}</td>
+      <td class="small">{% if b.payment_mode == 'pass' %}{{ b.units | num }} {{ 'hr' if b.category == 'meeting' else 'day' }} from pass{% elif b.payment_mode == 'paid' %}{{ b.amount | money }} paid{% elif b.payment_mode == 'quote' %}{{ (b.quote_total | money) if b.quote_total else 'Quote needed' }}{% else %}{{ b.payment_mode | titleCase }}{% endif %}</td>
+      <td>{{ chip(b.status) }}</td>
+      <td class="small muted">{{ b.source }}</td>
+    </tr>
+    {% else %}<tr><td colspan="8" class="muted" style="padding:28px">No bookings match these filters.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if f.status == 'pending' and rows.length %}<div style="padding:14px"><button class="btn btn-ok btn-sm" type="submit">Approve selected</button></div>{% endif %}
+</form>
+{% endblock %}

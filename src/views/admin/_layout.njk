@@ -1,0 +1,51 @@
+{% from "partials/icons.njk" import icon %}
+{% from "partials/macros.njk" import chip %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · 1HomeOffice Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"><script src="/js/early.js"></script>
+</head>
+<body class="admin">
+<div class="a-shell">
+  <aside class="a-side">
+    <a class="brand" href="/admin"><b>1</b>HOME OFFICE <small>Admin</small></a>
+    {% set adminNav = [
+      ['', [['/admin','home','Dashboard','']]],
+      ['Operations', [['/admin/bookings','calendar','Bookings','bookings'],['/admin/bookings/calendar','clock','Calendar',''],['/admin/customers','users','Customers',''],['/admin/mailboxes','mail','Mailboxes','mailboxes'],['/admin/requests','file','Requests & Inquiries','requests']]],
+      ['Sales', [['/admin/orders','receipt','Orders',''],['/admin/transactions','wallet','Transactions','']]],
+      ['Catalog', [['/admin/products','tag','Products',''],['/admin/categories','box','Categories',''],['/admin/plans','star','Passes & Plans',''],['/admin/spaces','door','Spaces',''],['/admin/closures','lock','Closures','']]],
+      ['Website', [['/admin/pages','file','Pages',''],['/admin/menus','menu','Menus',''],['/admin/media','upload','Media Library',''],['/admin/reviews','chat','Reviews',''],['/admin/projects','printer','Portfolio','']]],
+      ['Messages', [['/admin/notifications','send','Notification Log',''],['/admin/templates','mail','Templates','']]],
+      ['System', [['/admin/settings','settings','Settings',''],['/admin/users','shield','Staff Users',''],['/admin/audit','refresh','Activity Log','']]]
+    ] %}
+    {% for g in adminNav %}
+      {% if g[0] %}<h6>{{ g[0] }}</h6>{% endif %}
+      {% for l in g[1] %}
+      <a href="{{ l[0] }}" class="{% if (l[0] == '/admin' and path == '/admin') or (l[0] != '/admin' and path.indexOf(l[0]) == 0 and not (l[0] == '/admin/bookings' and path.indexOf('/admin/bookings/calendar') == 0)) %}on{% endif %}">{{ icon(l[1]) }}{{ l[2] }}{% if l[3] and badges[l[3]] %}<span class="n">{{ badges[l[3]] }}</span>{% endif %}</a>
+      {% endfor %}
+    {% endfor %}
+    <h6>Shortcuts</h6>
+    <a href="/" target="_blank">{{ icon('home') }}View Website</a>
+  </aside>
+  <div class="a-main">
+    <div class="a-top">
+      <form class="search" action="/admin/customers"><input type="search" name="q" placeholder="Search customers by name, email or phone…" aria-label="Search customers"></form>
+      <a class="btn btn-primary btn-sm" href="/admin/bookings/new">{{ icon('plus') }} New Booking</a>
+      <div class="who"><span class="avatar" style="width:34px;height:34px;flex-basis:34px;font-size:.75rem">{{ admin.name | initials }}</span><span><strong>{{ admin.name }}</strong><br><span class="small muted">{{ admin.role | titleCase }}</span></span>
+        <form method="post" action="/admin/logout" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-xs" type="submit">Sign out</button></form></div>
+    </div>
+    {% if flash.length %}<div class="flash-wrap" role="status">{% for f in flash %}<div class="flash {{ f.type }}"><span>{{ f.msg }}</span><button type="button" aria-label="Dismiss" data-dismiss>×</button></div>{% endfor %}</div>{% endif %}
+    <div class="a-body">{% block body %}{% endblock %}</div>
+  </div>
+</div>
+<script>window.ONHO={csrf:"{{ csrf }}"};</script>
+<script src="/js/site.js" defer></script>
+<script src="/js/admin.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

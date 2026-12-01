@@ -1,0 +1,55 @@
+<form method="post" action="/forms/design?_csrf={{ csrf }}" enctype="multipart/form-data" data-wizard data-ajax-form novalidate>
+  <ol class="wizard-steps"><li class="on">Design</li><li>Print</li><li>Info</li><li>Proof</li></ol>
+  <input type="hidden" name="_csrf" value="{{ csrf }}"><input class="honey" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="wz-panel" data-step="1">
+    <div class="fgrid">
+      <div class="f full">What do you need? *<div class="choice-grid">{% for o in ['Brand New Design', 'Redesign'] %}<label class="choice"><input type="radio" name="need" value="{{ o }}" required {% if loop.first %}checked{% endif %} data-need><span>{{ o }}</span></label>{% endfor %}</div></div>
+      <div class="f full">What are you ordering? *<div class="choice-grid">{% for o in ['Logo','Flyer','Business Card','Club Flyers','Mini Menus','Letterhead','Rack Cards','Staggered Flyers','Posters (Marketing)','Other'] %}<label class="choice"><input type="radio" name="product" value="{{ o }}" required><span>{{ o }}</span></label>{% endfor %}</div></div>
+      <label class="f full">Comments<input type="text" name="product_comments" placeholder="Your comments"></label>
+      <div class="f">Brand personality *<div class="choice-grid">{% for o in ['Modern','Minimal','Corporate'] %}<label class="choice"><input type="radio" name="personality" value="{{ o }}" required><span>{{ o }}</span></label>{% endfor %}</div></div>
+      <div class="f">Do you have references / inspiration? *<div class="choice-grid">{% for o in ['Yes','No'] %}<label class="choice"><input type="radio" name="has_references" value="{{ o }}" required data-refs><span>{{ o }}</span></label>{% endfor %}</div></div>
+      <label class="f full" data-show-refs hidden>Reference links<input type="text" name="reference_links" placeholder="Paste links"></label>
+      <label class="f full">Upload samples (JPG, PNG, PDF · max 5MB)<input type="file" name="files" accept=".jpg,.jpeg,.png,.pdf" multiple></label>
+      <label class="f">Preferred colors (optional)<input type="text" name="colors" placeholder="Any suggested color"></label>
+      <label class="f">Preferred fonts (optional)<input type="text" name="fonts"></label>
+      <label class="f full">Competitors (optional)<textarea name="competitors" rows="2" placeholder="List 2–5 brands you like/dislike"></textarea></label>
+      <label class="f" data-redesign hidden>What should stay the same?<textarea name="keep" rows="2"></textarea></label>
+      <label class="f" data-redesign hidden>What must change?<textarea name="change" rows="2"></textarea></label>
+    </div>
+  </div>
+  <div class="wz-panel" data-step="2" hidden>
+    <div class="fgrid">
+      <div class="f full">Do you want us to print it? *<div class="choice-grid">{% for o in ['Yes','No, design files only'] %}<label class="choice"><input type="radio" name="print" value="{{ o }}" required data-print {% if loop.first %}checked{% endif %}><span>{{ o }}</span></label>{% endfor %}</div></div>
+      <label class="f" data-printopt>Product type<select name="print_type"><option>Basic</option><option>Standard</option><option>Card</option></select></label>
+      <label class="f" data-printopt>Quantity<input type="number" name="quantity" min="1" value="100"></label>
+      <label class="f" data-printopt>Size<select name="size"><option>8.5 x 11</option><option>8.5 x 14</option><option>11 x 17</option></select></label>
+      <label class="f" data-printopt>Paper<select name="paper"><option>Matte</option><option>Gloss</option><option>Premium</option></select></label>
+      <label class="f" data-printopt>Color mode<select name="color_mode"><option>Auto</option><option>CMYK for print</option></select></label>
+      <label class="f" data-printopt>Finish<select name="finish"><option>None</option><option>Lamination</option><option>Foil</option><option>Emboss</option></select></label>
+    </div>
+  </div>
+  <div class="wz-panel" data-step="3" hidden>
+    <div class="fgrid">
+      <label class="f">Full name *<input type="text" name="name" required autocomplete="name" value="{{ (customer.first_name + ' ' + (customer.last_name or '')) if customer }}"></label>
+      <label class="f">Email *<input type="email" name="email" required autocomplete="email" value="{{ customer.email if customer }}"></label>
+      <label class="f">Phone *<input type="tel" name="phone" required placeholder="212-555-1234" value="{{ customer.phone if customer }}"></label>
+      <label class="f">Address<input type="text" name="address" autocomplete="street-address"></label>
+      <label class="check full"><input type="checkbox" name="whatsapp" value="on"> Yes, I’d like to receive exclusive offers, promotions, and updates from 1HomeOffice via WhatsApp.</label>
+    </div>
+  </div>
+  <div class="wz-panel" data-step="4" hidden>
+    <div class="fgrid">
+      <div class="f full">Proof delivery *<div class="choice-grid">{% for o in ['Approve via Submit Button (recommended)', 'Approve via Email (“Approved for Print”)'] %}<label class="choice"><input type="radio" name="proof" value="{{ o }}" required {% if loop.first %}checked{% endif %}><span>{{ o }}</span></label>{% endfor %}</div></div>
+      {% for a in ['I understand a digital proof will be shared before printing.', 'I understand screen colors may vary slightly from printed output.', 'I declare that the design files are as per my requirement and do not need further changes.', 'Once I approve the proof, the design becomes final and cannot be reversed.', 'Approved proofs/design work are non-refundable and will proceed as confirmed.'] %}
+      <label class="check full"><input type="checkbox" name="ack_{{ loop.index }}" value="yes" required> {{ a }}</label>
+      {% endfor %}
+      <div class="f full">Do you want delivery? *<div class="choice-grid">{% for o in ['Yes, I want delivery','No (Pickup / Not applicable)'] %}<label class="choice"><input type="radio" name="delivery" value="{{ o }}" required data-delivery {% if not loop.first %}checked{% endif %}><span>{{ o }}</span></label>{% endfor %}</div></div>
+      <label class="f" data-deliveryopt hidden>Courier partner<select name="courier"><option>USPS</option><option>UPS</option><option>FedEx</option><option>DHL</option></select></label>
+      <label class="f" data-deliveryopt hidden>Shipping speed<select name="shipping_speed"><option>Standard</option><option>Express</option><option>Overnight</option></select></label>
+      <label class="f" data-deliveryopt hidden>Delivery address<input type="text" name="delivery_address"></label>
+      <label class="f" data-deliveryopt hidden>Delivery by<input type="date" name="delivery_by" min="{{ now() | date('yyyy-LL-dd') }}"></label>
+    </div>
+  </div>
+  <p class="err-text" data-wz-error hidden></p>
+  <div class="wz-nav"><button class="btn btn-ghost" type="button" data-wz-prev hidden>← Previous</button><button class="btn btn-primary right" type="button" data-wz-next>Next →</button><button class="btn btn-primary right" type="submit" data-wz-submit hidden>Submit Request</button></div>
+</form>

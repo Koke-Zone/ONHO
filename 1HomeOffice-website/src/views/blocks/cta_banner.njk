@@ -1,0 +1,14 @@
+<section class="section tight">
+  <div class="container">
+    <div class="cta-banner">
+      {% if d.image %}<img class="bg" src="{{ d.image }}" alt="" loading="lazy" data-fb="remove">{% endif %}
+      {% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}
+      <h2>{{ d.title }}</h2>
+      {% if d.text %}<p>{{ d.text }}</p>{% endif %}
+      <div class="btn-row">
+        {% if d.cta1_label %}<a class="btn btn-primary btn-lg" href="{{ d.cta1_url }}" {% if 'http' in d.cta1_url %}target="_blank" rel="noopener"{% endif %}>{{ d.cta1_label }} <span class="arrow">→</span></a>{% endif %}
+        {% if d.cta2_label %}<a class="btn btn-outline-light btn-lg" href="{{ d.cta2_url }}">{{ d.cta2_label }}</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>

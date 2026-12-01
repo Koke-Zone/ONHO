@@ -1,0 +1,13 @@
+{% extends "layout.njk" %}
+{% block main %}
+<section class="section" style="background:var(--cream);min-height:72vh">
+  <div class="container" style="display:grid;grid-template-columns:1fr minmax(320px,460px);gap:56px;align-items:center;max-width:1080px">
+    <div class="hide-sm">
+      <span class="eyebrow">1HomeOffice Account</span>
+      <h1 style="font-size:clamp(2rem,4vw,3rem)">Everything in <span class="accent">one place.</span></h1>
+      <ul class="checks"><li>Book workstations, alcoves &amp; meeting rooms in a few taps</li><li>Track passes, hours and upcoming bookings</li><li>Get mailbox and package alerts by text and email</li><li>Reorder supplies and see every receipt</li></ul>
+    </div>
+    <div class="form-card">{% block form %}{% endblock %}</div>
+  </div>
+</section>
+{% endblock %}

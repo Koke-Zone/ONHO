@@ -1,0 +1,15 @@
+<form class="fgrid" method="post" action="/forms/shipping_quote?_csrf={{ csrf }}" enctype="multipart/form-data" data-ajax-form>
+  {% include "forms/_contact_fields.njk" %}
+  <label class="f full">What are you shipping? *<input type="text" name="item" required placeholder="e.g. framed painting, documents, ceramics"></label>
+  <label class="f">Is it fragile? *<select name="fragile" required><option value="">Choose…</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
+  <label class="f">Approx. value ($)<input type="number" name="value" min="0" step="1"></label>
+  <label class="f">Dimensions L × W × H (in) *<input type="text" name="dimensions" required placeholder="24 × 18 × 6"></label>
+  <label class="f">Weight (lb) *<input type="text" name="weight" required placeholder="12"></label>
+  <label class="f">Destination ZIP / country *<input type="text" name="destination" required placeholder="10011 or London, UK"></label>
+  <label class="f">Speed<select name="speed"><option>Standard</option><option>Express</option><option>Overnight</option><option>Most economical</option></select></label>
+  <label class="f">Do you need us to pack it?<select name="packing"><option>Yes — pack it for me</option><option>No — it’s already packed</option></select></label>
+  <label class="f">Pickup needed?<select name="pickup"><option>No — I’ll drop it off</option><option>Yes — collect from my address</option></select></label>
+  <label class="f full">Photos (optional, up to 5 · JPG, PNG, PDF · 5MB each)<input type="file" name="files" accept=".jpg,.jpeg,.png,.pdf" multiple></label>
+  <label class="f full">Anything else?<textarea name="notes" rows="3"></textarea></label>
+  <div class="full"><button class="btn btn-primary btn-lg" type="submit">Get My Quote</button></div>
+</form>

@@ -1,0 +1,17 @@
+{% from "partials/macros.njk" import media %}
+<section class="section tone-cream">
+  <div class="container">
+    <div class="flex between" style="align-items:flex-end;margin-bottom:28px">
+      <div class="section-head mb-0">{% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}{% if d.title %}<h2>{{ d.title }}</h2>{% endif %}{% if d.intro %}<p>{{ d.intro }}</p>{% endif %}</div>
+      {% if d.cta1_label %}<a class="link-arrow" href="{{ d.cta1_url }}">{{ d.cta1_label }} →</a>{% endif %}
+    </div>
+    <div class="grid cols-4">
+      {% for p in b.projects %}
+      <a class="img-card project-card" href="/portfolio/{{ p.slug }}">
+        <div class="media">{{ media(p.images[0], p.title) }}</div>
+        <div class="body"><span class="eyebrow" style="margin:0">{{ p.category }}</span><h3 style="font-size:1.08rem">{{ p.title }}</h3><p class="small">{{ p.summary }}</p><span class="link-arrow">Read the story →</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>

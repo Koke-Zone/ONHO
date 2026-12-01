@@ -1,0 +1,24 @@
+{% from "partials/macros.njk" import media %}
+<section class="section tone-{{ d.tone or 'white' }}">
+  <div class="container split {% if d.reverse %}reverse{% endif %}">
+    <div class="split-copy">
+      {% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}
+      {% if d.title %}<h2>{{ d.title }}</h2>{% endif %}
+      <div class="prose lead" style="max-width:none">{{ d.body | md }}</div>
+      {% if d.bullets and d.bullets.length %}<ul class="checks">{% for x in d.bullets %}<li>{{ x.text }}</li>{% endfor %}</ul>{% endif %}
+      {% if d.cta1_label or d.cta2_label %}<div class="btn-row">
+        {% if d.cta1_label %}<a class="btn btn-primary" href="{{ d.cta1_url }}">{{ d.cta1_label }} <span class="arrow">→</span></a>{% endif %}
+        {% if d.cta2_label %}<a class="btn btn-ghost" href="{{ d.cta2_url }}">{{ d.cta2_label }}</a>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="split-media">
+      {% if d.images.length > 2 %}
+      <div class="collage">{% for im in d.images | batch(6) | first %}<figure>{{ media(im.src, im.alt) }}</figure>{% endfor %}</div>
+      {% elif d.images.length == 2 %}
+      <div class="collage n2">{% for im in d.images %}<figure>{{ media(im.src, im.alt) }}</figure>{% endfor %}</div>
+      {% elif d.images.length == 1 %}
+      <div class="one">{{ media(d.images[0].src, d.images[0].alt) }}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>

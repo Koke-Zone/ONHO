@@ -1,0 +1,76 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% from "partials/macros.njk" import chip, media %}
+{% block portal %}
+<a class="small muted" href="/account/bookings" style="text-decoration:none">← All bookings</a>
+{% if isNew or rescheduled %}
+<div class="panel mt-2 success-hero" style="padding:28px">
+  <div class="tick">{{ icon('check') }}</div>
+  <h1 style="font-size:1.8rem">{{ 'Booking updated!' if rescheduled else ('You’re booked!' if b.status == 'approved' else 'Request sent!') }}</h1>
+  <p class="muted" style="max-width:52ch;margin-inline:auto">{% if b.status == 'approved' %}Your booking is confirmed — details are in your inbox.{% else %}Our team will confirm within 24 hours. We’ll email{% if customer.phone %} and text{% endif %} you the moment it’s approved.{% endif %}</p>
+</div>
+{% endif %}
+<div class="grid mt-2" style="grid-template-columns:1.3fr 1fr;align-items:start">
+  <div class="panel">
+    <div class="flex between"><span class="eyebrow mb-0">{{ b.ref }}</span>{{ chip(b.status, {'pending':'Awaiting confirmation','approved':'Confirmed','awaiting_payment':'Payment due','inquiry':'Inquiry received','quoted':'Quote ready'}[b.status] or b.status) }}</div>
+    <h1 style="font-size:1.9rem;margin-top:10px">{{ space.name }}</h1>
+    <div class="split-media mt-2"><div class="one" style="aspect-ratio:16/8">{{ media(space.images[0], space.name) }}</div></div>
+    <dl class="kv mt-3">
+      <dt>When</dt><dd>{{ b.start_at | date('cccc, LLLL d, yyyy') }}<br>{{ b.start_at | time }} – {{ b.end_at | time }}</dd>
+      <dt>Where</dt><dd>245 8th Avenue, New York, NY 10011 · <a href="{{ site.directions_url }}" target="_blank" rel="noopener">Directions</a></dd>
+      {% if b.guests %}<dt>Guests</dt><dd>{{ b.guests }}</dd>{% endif %}
+      {% if allocations.length %}<dt>Paid with</dt><dd>{% for a in allocations %}{{ a.units | num }} {{ 'hr' if a.category == 'meeting' else 'day' }} from {{ a.name }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      {% if b.payment_mode == 'paid' %}<dt>Paid</dt><dd>{{ b.amount | money }}</dd>{% endif %}
+      {% if b.customer_notes %}<dt>Your notes</dt><dd>{{ b.customer_notes }}</dd>{% endif %}
+      {% if b.decline_reason %}<dt>Reason</dt><dd>{{ b.decline_reason }}</dd>{% endif %}
+    </dl>
+    {% if b.category == 'event' and b.quote_total %}
+    <div class="card mt-3" style="background:var(--cream);border:0">
+      <h3>Your event quote</h3>
+      <dl class="kv"><dt>Total</dt><dd>{{ b.quote_total | money }}</dd><dt>Food &amp; beverage</dt><dd>{{ b.quote_fnb | money }}</dd><dt>Deposit</dt><dd>{{ b.deposit_amount | money }} {% if b.deposit_paid_at %}{{ chip('paid') }}{% endif %}</dd><dt>Balance</dt><dd>{{ b.balance_amount | money }} due by {{ b.balance_due_at | date }} {% if b.balance_paid_at %}{{ chip('paid') }}{% endif %}</dd></dl>
+      {% if b.status == 'quoted' %}<form method="post" action="/account/bookings/{{ b.ref }}/pay" class="mt-2"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="deposit"><button class="btn btn-primary">Pay Deposit {{ b.deposit_amount | money }}</button></form>
+      {% elif b.deposit_paid_at and not b.balance_paid_at %}<form method="post" action="/account/bookings/{{ b.ref }}/pay" class="mt-2"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="balance"><button class="btn btn-primary">Pay Balance {{ b.balance_amount | money }}</button></form>{% endif %}
+      <p class="small muted mt-1">The deposit (food &amp; beverage plus 20% of the rest) is non-refundable. The balance is refundable if you cancel 48+ hours before the event.</p>
+    </div>
+    {% endif %}
+  </div>
+  <div>
+    <div class="panel">
+      <h2>Manage</h2>
+      <div class="stack mt-2">
+        {% if b.status in ['approved','pending'] %}<a class="btn btn-ghost btn-block" href="/account/bookings/{{ b.ref }}/calendar.ics">{{ icon('download') }} Add to Calendar</a>{% endif %}
+        {% if canChange %}<a class="btn btn-dark btn-block" href="/account/book?reschedule={{ b.ref }}">{{ icon('refresh') }} Change Date or Time</a>{% endif %}
+        {% if b.status == 'awaiting_payment' %}<a class="btn btn-primary btn-block" href="/checkout">Complete Payment</a>{% endif %}
+        {% if canCancel %}<button class="btn btn-ghost btn-block" type="button" data-open="#cancel-dlg" style="color:var(--err)">Cancel Booking</button>{% endif %}
+      </div>
+      {% if b.status in ['pending','approved'] and not canChange and b.category != 'event' %}<p class="small muted mt-2">Changes close {{ rules.cancel_window_hours }} hours before the start. Need help? Call {{ site.phone }}.</p>{% endif %}
+    </div>
+    <div class="panel">
+      <h2>Status</h2>
+      <ul class="timeline mt-2">
+        <li class="done">Requested · {{ b.created_at | datetime }}</li>
+        {% if b.status in ['declined','cancelled'] %}<li class="now">{{ b.status | titleCase }}{% if b.cancelled_at %} · {{ b.cancelled_at | datetime }}{% endif %}</li>
+        {% else %}
+        <li class="{{ 'done' if b.status in ['approved','completed','no_show'] else 'now' }}">Confirmed by our team{% if b.approved_at %} · {{ b.approved_at | datetime }}{% endif %}</li>
+        <li class="{{ 'done' if b.status in ['completed'] else '' }}">Reminders — 1 day &amp; 1 hour before</li>
+        <li class="{{ 'done' if b.status == 'completed' else '' }}">Visit &amp; thank-you</li>
+        {% endif %}
+      </ul>
+    </div>
+    {% if history.length %}<div class="panel"><h2>Messages sent</h2><div class="note-feed mt-1">{% for n in history %}<div class="n read"><span class="dot"></span><div><strong class="small">{{ n.channel | upper }} · {{ n.subject or n.event | replace('_',' ') }}</strong><div class="muted small">{{ n.created_at | ago }} · {{ n.status }}</div></div></div>{% endfor %}</div></div>{% endif %}
+  </div>
+</div>
+<dialog class="modal" id="cancel-dlg">
+  <form method="post" action="/account/bookings/{{ b.ref }}/cancel">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="mbody">
+      <h3>Cancel this booking?</h3>
+      {% if freeCancel %}<div class="callout ok">{{ icon('check') }}<span>You’re outside the {{ rules.cancel_window_hours }}-hour window — {{ 'your credit returns to your wallet' if b.payment_mode == 'pass' else 'you’ll be refunded in full' }}.</span></div>
+      {% else %}<div class="callout warn">{{ icon('alert') }}<span>This booking starts in under {{ rules.cancel_window_hours }} hours, so under our Spaces Policy it is <strong>non-refundable</strong>.</span></div>{% endif %}
+      <label class="f mt-2">Reason <span class="hint">optional</span><input type="text" name="reason"></label>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" type="button" data-close>Keep Booking</button><button class="btn btn-dark" type="submit">Yes, Cancel</button></div>
+  </form>
+</dialog>
+<style>@media(max-width:1100px){.portal-main .grid[style]{grid-template-columns:1fr!important}}</style>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% from "partials/macros.njk" import media %}
+<section class="section tone-cream">
+  <div class="container">
+    {% set headClass = '' %}{% include "blocks/_head.njk" %}
+    <div class="tiles">{% for t in d.items %}<a class="tile" href="{{ t.url }}">{{ media(t.image, t.title) }}<span>{{ t.title }}</span></a>{% endfor %}</div>
+  </div>
+</section>

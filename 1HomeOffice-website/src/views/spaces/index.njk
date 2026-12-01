@@ -1,0 +1,16 @@
+{% extends "layout.njk" %}
+{% from "partials/macros.njk" import spaceCard %}
+{% block main %}
+<section class="hero hero-compact"><div class="container">
+  <span class="eyebrow">Inspired Spaces · 245 8th Avenue</span>
+  <h1>Rooms, Alcoves &amp; Event Spaces</h1>
+  <p class="lead">Every space at 1HomeOffice — from quiet alcoves to private meeting rooms and indoor-outdoor courtyards.</p>
+  <div class="btn-row mt-2"><a class="btn btn-primary" href="/plans/daypass">Day Passes</a><a class="btn btn-ghost" href="/plans/meetingpass">Meeting Passes</a><a class="btn btn-ghost" href="/inquire?type=event">Event Inquiry</a></div>
+</div></section>
+{% for g in groups %}{% if g.spaces.length %}
+<section class="section {{ 'tone-cream' if loop.index is even }}"><div class="container">
+  <div class="section-head"><h2>{{ g.label }}</h2></div>
+  <div class="spaces-grid">{% for s in g.spaces %}{{ spaceCard(s) }}{% endfor %}</div>
+</div></section>
+{% endif %}{% endfor %}
+{% endblock %}

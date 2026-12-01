@@ -1,0 +1,8 @@
+{% from "partials/icons.njk" import resIcon %}
+<section class="section">
+  <div class="container">
+    {% set headClass = '' %}{% include "blocks/_head.njk" %}
+    <div class="res-grid">{% for r in b.items %}<div class="res">{{ resIcon(r) }}<span>{{ r }}</span></div>{% endfor %}</div>
+    {% if d.footnote %}<p class="small muted mt-2">{{ d.footnote }}</p>{% endif %}
+  </div>
+</section>

@@ -1,0 +1,6 @@
+<section class="section tight tone-cream">
+  <div class="container">
+    <div class="section-head center">{% if d.title %}<h2>{{ d.title }}</h2>{% endif %}{% if d.text %}<p>{{ d.text }}</p>{% endif %}</div>
+    <div class="logos">{% for l in d.items %}<div class="logo-box"><img src="{{ l.image }}" alt="{{ l.alt }}" loading="lazy" data-fb="text" data-fb-text="{{ l.alt }}"></div>{% endfor %}</div>
+  </div>
+</section>

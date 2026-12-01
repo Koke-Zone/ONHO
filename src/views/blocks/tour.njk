@@ -1,0 +1,7 @@
+<section class="section tone-dark">
+  <div class="container">
+    {% set headClass = '' %}{% include "blocks/_head.njk" %}
+    {% if d.text %}<p class="lead" style="margin-top:-20px;margin-bottom:28px">{{ d.text }}</p>{% endif %}
+    <div class="video-frame" style="aspect-ratio:16/8.5"><iframe src="{{ d.url }}" title="3D virtual tour" allow="fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy"></iframe></div>
+  </div>
+</section>

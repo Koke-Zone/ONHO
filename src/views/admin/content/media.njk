@@ -1,0 +1,9 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Media Library</h1><p>Upload images and MP4 videos (up to 40MB) to use anywhere on the site.</p></div><label class="btn btn-primary btn-sm">Upload files<input type="file" multiple accept="image/*,video/mp4" hidden data-media-upload></label></div>
+<div class="media-grid">
+{% for m in items %}<figure>{% if 'video' in m.mime %}<video src="{{ m.url }}" muted></video>{% else %}<img src="{{ m.url }}" alt="{{ m.alt }}" loading="lazy">{% endif %}<figcaption title="{{ m.filename }}">{{ m.filename }}</figcaption>
+<div class="flex" style="padding:0 10px 10px;gap:6px"><button class="btn btn-ghost btn-xs" type="button" data-copy="{{ m.url }}">Copy URL</button>{% if can(admin,'manager') %}<form method="post" action="/admin/media/{{ m.id }}/delete" data-confirm="Delete this file? Pages using it will show a blank image."><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-xs" style="color:var(--err)">Delete</button></form>{% endif %}</div></figure>
+{% else %}<p class="muted">No uploads yet. Existing site images still load from their original NetSuite URLs — run <code>npm run import-images</code> on your server to copy them here.</p>{% endfor %}
+</div>
+{% endblock %}

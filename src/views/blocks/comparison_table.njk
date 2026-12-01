@@ -1,0 +1,10 @@
+{% set cols = d.columns | split(',') %}
+<section class="section">
+  <div class="container">
+    {% set headClass = 'center' %}{% include "blocks/_head.njk" %}
+    <div class="table-wrap"><table class="compare">
+      <thead><tr><th>Features</th>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in d.rows %}<tr><td>{{ r.label }}</td>{% for cell in r.cells | split(',') %}<td>{% if cell | lower == 'yes' %}<span class="yes" aria-label="Yes">✓</span>{% elif cell | lower == 'no' %}<span class="no" aria-label="No">—</span>{% else %}<span class="small">{{ cell | replace(';', ',') }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</section>

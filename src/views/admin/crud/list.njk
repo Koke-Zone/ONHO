@@ -1,0 +1,24 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>{{ r.label }}</h1><p>{{ rows.length }} record{{ 's' if rows.length != 1 }}</p></div><a class="btn btn-primary btn-sm" href="/admin/{{ key }}/new">New {{ r.singular | lower }}</a></div>
+{% if r.filters or r.search %}<form class="a-filters">{% for fl in r.filters %}<select name="{{ fl.key }}" data-autosubmit><option value="">All {{ fl.key }}</option>{% for o in fl.options %}<option {% if f[fl.key] == o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select>{% endfor %}{% if r.search %}<input type="search" name="q" value="{{ f.q }}" placeholder="Search"><button class="btn btn-dark btn-sm">Search</button>{% endif %}</form>{% endif %}
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t"><thead><tr>{% for c in r.columns %}<th>{{ c.label }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for row in rows %}<tr>
+  {% for c in r.columns %}<td>
+    {% set v = row[c.key] %}
+    {% if c.type == 'thumb' %}{% set ims = v | fromJson([]) %}{% if ims[0] %}<img class="thumb" src="{{ ims[0] }}" alt="" loading="lazy" data-fb="hidev">{% endif %}
+    {% elif c.type == 'thumb1' %}{% if v %}<img class="thumb" src="{{ v }}" alt="" loading="lazy" data-fb="hidev">{% endif %}
+    {% elif c.type == 'money' %}{{ (v | money) if v != null }}
+    {% elif c.type == 'bool' %}{{ '✓' if v else '—' }}
+    {% elif c.type == 'badge' %}<span class="chip">{{ v | replace('_',' ') }}</span>
+    {% elif c.type == 'datetime' %}<span class="small">{{ v | datetime }}</span>
+    {% elif c.type == 'clip' %}<span class="small">{{ v | truncate(80) }}</span>
+    {% elif c.type == 'units' %}{{ v }} {{ row.unit }}{{ 's' if v > 1 }}{% if row.hours_per_unit %} · {{ row.hours_per_unit }}h{% endif %}
+    {% elif c.type == 'lookup' %}{% for o in lk[c.key] %}{% if o.id == v %}{{ o.name }}{% endif %}{% endfor %}{% if not v and c.key == 'space_id' %}<span class="small muted">Whole venue</span>{% endif %}
+    {% elif loop.first or c.key == 'name' or c.key == 'title' %}<a href="/admin/{{ key }}/{{ row.id }}">{{ v }}</a>
+    {% else %}{{ v }}{% endif %}
+  </td>{% endfor %}
+  <td style="text-align:right"><a class="btn btn-ghost btn-xs" href="/admin/{{ key }}/{{ row.id }}">Edit</a></td>
+</tr>{% else %}<tr><td colspan="{{ r.columns.length + 1 }}" class="muted" style="padding:24px">No records yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

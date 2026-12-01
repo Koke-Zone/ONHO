@@ -1,0 +1,26 @@
+<form class="fgrid" method="post" action="/forms/space_inquiry" data-ajax-form data-inquiry>
+  {% include "forms/_contact_fields.njk" %}
+  <label class="f">Space category *
+    <select name="category" required data-cat>
+      <option value="">Choose…</option>
+      {% for c in ['Meeting Room', 'Alcoves', 'Workstation', 'Events'] %}<option {% if (url.indexOf('type=event') > -1 and c == 'Events') %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="f">Choose your room
+    <select name="space_id" data-space>
+      <option value="">No preference</option>
+      {% for s in b.spaces %}<option value="{{ s.id }}" data-type="{{ s.type }}" {% if url.indexOf('space=' + s.slug) > -1 %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="f">Number of guests *<input type="number" name="guests" min="1" max="45" required value="1"></label>
+  <label class="f">Preferred date *<input type="date" name="date" required min="{{ now() | date('yyyy-LL-dd') }}"></label>
+  <label class="f">Start time<input type="time" name="time" step="1800" value="10:00"></label>
+  <label class="f">Duration (hours)<input type="number" name="hours" min="1" max="24" value="2"></label>
+  <label class="f">City *<input type="text" name="city" required autocomplete="address-level2" value="New York"></label>
+  <label class="f">Zip code *<input type="text" name="zip" required autocomplete="postal-code" inputmode="numeric"></label>
+  <label class="f full">Comments (optional)<textarea name="comments" rows="4" placeholder="Event type, setup, catering, AV…"></textarea></label>
+  <label class="check full"><input type="checkbox" name="consent_comms" value="on"> I agree to receive other communications from 1HomeOffice.</label>
+  <label class="check full"><input type="checkbox" name="consent_data" value="on" required> I agree to allow 1HomeOffice to store and process my personal data. *</label>
+  <label class="check full"><input type="checkbox" name="whatsapp" value="on"> Yes, I’d like to receive exclusive offers, promotions, and updates from 1HomeOffice via WhatsApp.</label>
+  <div class="full flex"><button class="btn btn-primary btn-lg" type="submit">Submit Inquiry</button><span class="small muted">We confirm within 24 hours.</span></div>
+</form>

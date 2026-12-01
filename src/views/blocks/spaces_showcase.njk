@@ -1,0 +1,17 @@
+{% from "partials/macros.njk" import spaceCard %}
+<section class="section">
+  <div class="container" {% if b.groups.length > 1 %}data-tabs{% endif %}>
+    <div class="flex between" style="align-items:flex-end;margin-bottom:24px">
+      <div class="section-head mb-0">{% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}{% if d.title %}<h2>{{ d.title }}</h2>{% endif %}{% if d.intro %}<p>{{ d.intro }}</p>{% endif %}</div>
+      {% if d.cta1_label %}<a class="link-arrow" href="{{ d.cta1_url }}">{{ d.cta1_label }} →</a>{% endif %}
+    </div>
+    {% if b.groups.length > 1 %}
+    <div class="pills mb-3" role="tablist">{% for g in b.groups %}<button type="button" class="pill" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="sp-{{ b.id }}-{{ loop.index }}">{{ g.label }}</button>{% endfor %}</div>
+    {% endif %}
+    {% for g in b.groups %}
+    <div class="tab-panel" role="tabpanel" id="sp-{{ b.id }}-{{ loop.index }}" {% if not loop.first and b.groups.length > 1 %}hidden{% endif %}>
+      <div class="spaces-grid">{% for s in g.spaces %}{{ spaceCard(s, g.label) }}{% endfor %}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>

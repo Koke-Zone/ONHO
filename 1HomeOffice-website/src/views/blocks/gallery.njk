@@ -1,0 +1,9 @@
+{% from "partials/macros.njk" import media %}
+<section class="section">
+  <div class="container">
+    {% set headClass = '' %}{% include "blocks/_head.njk" %}
+    <div class="grid {{ 'cols-3' if d.images.length > 2 else 'cols-1' }}">
+      {% for im in d.images %}<figure style="margin:0"><div class="split-media"><div class="one" style="aspect-ratio:{{ '16/7' if d.images.length == 1 else '4/3' }}">{{ media(im.src, im.caption) }}</div></div>{% if im.caption and d.images.length > 1 %}<figcaption class="small muted mt-1">{{ im.caption }}</figcaption>{% endif %}</figure>{% endfor %}
+    </div>
+  </div>
+</section>

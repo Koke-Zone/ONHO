@@ -1,0 +1,15 @@
+{% extends "account/_layout.njk" %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Event Spaces</span><h1>Plan an Event</h1><p class="muted mb-0">Tell us about your gathering — we’ll reply with availability and a quote within one business day.</p></div></div>
+<form class="panel fgrid" method="post" action="/account/events">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <label class="f full">Space *<select name="space_id" required>{% for s in spaces %}<option value="{{ s.id }}" {% if url.indexOf('space=' + s.id) > -1 %}selected{% endif %}>{{ s.name }} · {{ s.capacity_label }}</option>{% endfor %}</select></label>
+  <label class="f">Date *<input type="date" name="date" required min="{{ now() | date('yyyy-LL-dd') }}"></label>
+  <label class="f">Start time *<input type="time" name="time" value="18:00" step="1800" required></label>
+  <label class="f">Duration (hours) *<input type="number" name="hours" value="3" min="1" max="24" required></label>
+  <label class="f">Guests *<input type="number" name="guests" value="10" min="1" max="25" required></label>
+  <label class="f full">Tell us about it<textarea name="notes" rows="4" placeholder="Type of event, layout, catering, music, AV…"></textarea></label>
+  <div class="full callout small">Music until 10:00 PM in the Inner Courtyard and 8:00 PM in the Long Courtyard. The Long Courtyard is open-air: if rain or snow is likely we’ll offer the Inner Courtyard, or a full refund if you’d rather cancel.</div>
+  <div class="full"><button class="btn btn-primary btn-lg" type="submit">Send Inquiry</button></div>
+</form>
+{% endblock %}

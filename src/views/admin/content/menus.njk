@@ -1,0 +1,12 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Navigation menus</h1><p>Header menu (with dropdowns) and the two footer link columns.</p></div></div>
+{% for m in menus %}
+<form method="post" action="/admin/menus/{{ m.key }}" class="a-card" style="max-width:900px">
+  <h2>{{ {'header':'Header menu','footer_info':'Footer — Information','footer_service':'Footer — Services'}[m.key] or m.key }}</h2>
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  {% set jeFields = schema %}{% set jeValue = { items: m.items } %}{% include "admin/_je.njk" %}
+  <button class="btn btn-primary btn-sm mt-2">Save menu</button>
+</form>
+{% endfor %}
+{% endblock %}

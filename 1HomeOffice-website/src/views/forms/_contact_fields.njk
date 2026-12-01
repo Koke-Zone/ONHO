@@ -1,0 +1,6 @@
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+<input class="honey" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="f">First name *<input type="text" name="first_name" required autocomplete="given-name" value="{{ customer.first_name if customer }}"></label>
+<label class="f">Last name *<input type="text" name="last_name" required autocomplete="family-name" value="{{ customer.last_name if customer }}"></label>
+<label class="f">Email *<input type="email" name="email" required autocomplete="email" value="{{ customer.email if customer }}"></label>
+<label class="f">Phone *<input type="tel" name="phone" required autocomplete="tel" placeholder="(212) 555-1234" value="{{ customer.phone if customer }}"></label>

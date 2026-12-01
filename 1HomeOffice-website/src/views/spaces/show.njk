@@ -1,0 +1,48 @@
+{% extends "layout.njk" %}
+{% from "partials/macros.njk" import media, spaceCard %}
+{% from "partials/icons.njk" import icon, resIcon %}
+{% block main %}
+<div class="container">
+  <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/inspired">Inspired Spaces</a><span>/</span><a href="/spaces">{{ typeLabel }}</a><span>/</span>{{ space.name }}</nav>
+  <div class="pdp">
+    <div class="gallery cover" data-gallery>
+      <div class="main" style="background:var(--sand)">{{ media(space.images[0], space.name, '', true) }}</div>
+      {% if space.images.length > 1 %}<div class="thumbs">{% for im in space.images %}<button type="button" class="{% if loop.first %}on{% endif %}" data-src="{{ im }}" aria-label="Show photo {{ loop.index }}">{{ media(im, '') }}</button>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="buybox">
+      <span class="eyebrow">{{ typeLabel }}</span>
+      <h1>{{ space.name }}</h1>
+      <div class="flex mb-2"><span class="chip">{{ icon('users') }} {{ space.capacity_label }}</span>{% if space.type == 'alcove' %}<span class="chip">You + {{ space.guests_allowed }} guest</span>{% elif space.type == 'workstation' %}<span class="chip">Pass holder only</span>{% endif %}</div>
+      <div class="prose">{{ space.description | md }}</div>
+      {% if space.type == 'event' %}
+        <div class="callout info mt-2">{{ icon('info') }}<span>Event spaces are booked by inquiry and priced on request. A deposit (food &amp; beverage plus {{ rules.event_deposit_pct }}% of the rest) secures your date.</span></div>
+        <div class="btn-row mt-3"><a class="btn btn-primary btn-lg" href="{{ '/account/events/new?space=' + space.id if customer else '/inquire?type=event&space=' + space.slug }}">Inquire Now</a>{% if space.tour_url %}<a class="btn btn-ghost btn-lg" href="{{ space.tour_url }}" target="_blank" rel="noopener">3D Tour</a>{% endif %}</div>
+      {% else %}
+        <div class="card mt-2" style="padding:18px 20px">
+          <div class="flex between"><strong>Passes for this space</strong><a class="small" href="/plans/{{ 'meetingpass' if space.type == 'meeting' else 'daypass' }}">See all</a></div>
+          {% for p in plans | batch(3) | first %}<div class="flex between small mt-1"><span>{{ p.name }}{% if p.unit == 'day' %} · {{ p.units }} day{{ 's' if p.units > 1 }}{% else %} · {{ p.units }} hr{{ 's' if p.units > 1 }}{% endif %}</span><strong>{{ p.price | moneyPlain }}</strong></div>{% endfor %}
+        </div>
+        <div class="btn-row mt-3">
+          <a class="btn btn-primary btn-lg" href="/account/book?space={{ space.slug }}">{{ icon('calendar') }} Book This Space</a>
+          <a class="btn btn-ghost btn-lg" href="/plans/{{ 'meetingpass' if space.type == 'meeting' else 'daypass' }}#passes">Buy a Pass</a>
+        </div>
+        <p class="small muted mt-1">Already have a pass? Pick a date and time — confirmed within 24 hours.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<section class="section tone-cream"><div class="container">
+  <div class="section-head"><span class="eyebrow">Resources</span><h2>What’s Included</h2></div>
+  <div class="res-grid">{% for r in space.amenities %}<div class="res">{{ resIcon(r) }}<span>{{ r }}</span></div>{% endfor %}</div>
+  <p class="small muted mt-2">Some resources are provided at a nominal charge &amp; require prior arrangement.</p>
+</div></section>
+<section class="section tight"><div class="container info-cols">
+  <div class="card"><h3>Hours</h3><div class="prose small">{{ hours | md }}</div></div>
+  <div class="card"><h3>Cancellation Policy</h3><p class="small">Free cancellation or changes up to {{ rules.cancel_window_hours }} hours before your booking. Inside {{ rules.cancel_window_hours }} hours, bookings are non-refundable. <a href="/spaces-policy">Spaces Policy</a></p></div>
+  <div class="card"><h3>General Information</h3><ul class="small"><li>Complimentary coffee, tea &amp; sparkling water</li><li>A confirmed booking is required for access</li>{% if space.type == 'meeting' %}<li>Integrated AV included</li>{% endif %}</ul></div>
+  <div class="card"><h3>Directions</h3><p class="small">245 8th Avenue, New York, NY 10011. <a href="{{ site.directions_url }}" target="_blank" rel="noopener">Get directions</a></p></div>
+</div></section>
+{% if others.length %}
+<section class="section"><div class="container"><div class="section-head"><h2>Explore Other {{ typeLabel }}</h2></div><div class="spaces-grid">{% for s in others %}{{ spaceCard(s) }}{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}

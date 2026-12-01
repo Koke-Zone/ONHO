@@ -1,0 +1,17 @@
+{% from "partials/macros.njk" import productCard %}
+<section class="section">
+  <div class="container">
+    <div class="flex between" style="align-items:flex-end;margin-bottom:28px">
+      <div class="section-head mb-0">{% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}{% if d.title %}<h2>{{ d.title }}</h2>{% endif %}{% if d.intro %}<p>{{ d.intro }}</p>{% endif %}</div>
+      {% if d.cta1_label %}<a class="link-arrow" href="{{ d.cta1_url }}">{{ d.cta1_label }} →</a>{% endif %}
+    </div>
+    {% if b.tabs and b.tabs.length %}
+    <div data-tabs>
+      <div class="pills mb-3" role="tablist">{% for t in b.tabs %}<button type="button" class="pill" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="pt-{{ b.id }}-{{ loop.index }}">{{ t.name }}</button>{% endfor %}</div>
+      {% for t in b.tabs %}<div class="tab-panel" role="tabpanel" id="pt-{{ b.id }}-{{ loop.index }}" {% if not loop.first %}hidden{% endif %}><div class="rail">{% for p in t.products %}{{ productCard(p, t.name) }}{% endfor %}</div></div>{% endfor %}
+    </div>
+    {% else %}
+    <div class="rail">{% for p in b.products %}{{ productCard(p) }}{% endfor %}</div>
+    {% endif %}
+  </div>
+</section>

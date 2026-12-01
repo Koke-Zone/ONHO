@@ -1,0 +1,46 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% from "partials/macros.njk" import chip %}
+{% block portal %}
+<div class="portal-head">
+  <div><span class="eyebrow">My Account</span><h1>Hi {{ customer.first_name }} 👋</h1><p class="muted mb-0">Here’s everything happening with your 1HomeOffice account.</p></div>
+  <a class="btn btn-primary btn-lg" href="/account/book">{{ icon('calendar') }} Book a Space</a>
+</div>
+{% for it in items %}{% if loop.first %}<div class="callout ok mb-3">{{ icon('box') }}<span><strong>{{ items.length }} item{{ 's' if items.length > 1 }} waiting for pickup</strong> at 245 8th Avenue{% if it.carrier %} — latest: {{ it.item_type | replace('_',' ') }} from {{ it.carrier }}, {{ it.received_at | ago }}{% endif %}. <a href="/account/mailbox">View mailbox</a></span></div>{% endif %}{% endfor %}
+<div class="wallet">
+  {% for key, label in {'workstation':'Workstation days','alcove':'Alcove days','meeting':'Meeting hours'} %}
+  {% set w = wallet[key] %}
+  <div class="w">
+    <span class="lbl">{{ label }}</span>
+    <span class="val">{{ w.remaining | num }} <small>{{ 'hrs' if key == 'meeting' else ('day' if w.remaining == 1 else 'days') }} left</small></span>
+    <div class="act">{% if w.remaining > 0 %}<a class="btn btn-dark btn-sm" href="/account/book?category={{ key }}">Book</a>{% endif %}<a class="btn btn-ghost btn-sm" href="/plans/{{ 'meetingpass' if key == 'meeting' else 'daypass' }}#passes">Buy more</a></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="grid mt-3" style="grid-template-columns:1.4fr 1fr;align-items:start">
+  <div class="panel">
+    <div class="panel-head"><h2>Upcoming bookings</h2><a href="/account/bookings">View all →</a></div>
+    {% if next3.length %}<div class="blist">{% for bk in next3 %}{% include "account/_bitem.njk" %}{% endfor %}</div>
+    {% else %}<div class="empty">{{ icon('calendar') }}<p>No upcoming bookings yet.</p><a class="btn btn-primary btn-sm" href="/account/book">Book your first session</a></div>{% endif %}
+  </div>
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2>Mailbox</h2><a href="/account/mailbox">Manage →</a></div>
+      {% if subs.length %}{% for s in subs %}
+        <div class="flex between"><strong>{{ '#' + s.mailbox_number if s.mailbox_number else 'Awaiting activation' }}</strong>{{ chip(s.status) }}</div>
+        <p class="small muted mt-1 mb-0">{% if s.status == 'pending_setup' %}Bring a photo ID to 245 8th Ave to activate.{% else %}Renews {{ s.end_date | date }} · {{ s.days_left }} days left{% endif %}</p>
+      {% endfor %}{% else %}<p class="muted small">Get a real Chelsea street address with package alerts by text.</p><a class="btn btn-ghost btn-sm" href="/mailboxes">Explore mailboxes</a>{% endif %}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Latest updates</h2><a href="/account/notifications">All →</a></div>
+      {% if notes.length %}<div class="note-feed">{% for n in notes %}<div class="n {% if n.read_at %}read{% endif %}"><span class="dot"></span><div><strong>{{ n.subject }}</strong><div class="muted small">{{ n.body }} · {{ n.created_at | ago }}</div></div></div>{% endfor %}</div>
+      {% else %}<p class="muted small">You’re all caught up.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% if orders.length %}
+<div class="panel mt-3"><div class="panel-head"><h2>Recent orders</h2><a href="/account/orders">All orders →</a></div>
+<div class="table-wrap"><table class="t"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>{% for o in orders %}<tr><td><a href="/account/orders/{{ o.number }}">{{ o.number }}</a></td><td>{{ o.created_at | date }}</td><td>{{ chip(o.status) }}</td><td style="text-align:right">{{ o.total | money }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+<style>@media(max-width:1100px){.portal-main .grid[style]{grid-template-columns:1fr!important}}</style>
+{% endblock %}

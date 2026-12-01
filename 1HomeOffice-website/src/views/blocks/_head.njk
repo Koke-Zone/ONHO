@@ -1,0 +1,7 @@
+{% if d.eyebrow or d.title or d.intro %}
+<div class="section-head {{ headClass }}">
+  {% if d.eyebrow %}<span class="eyebrow">{{ d.eyebrow }}</span>{% endif %}
+  {% if d.title %}<h2>{{ d.title }}</h2>{% endif %}
+  {% if d.intro %}<p>{{ d.intro }}</p>{% endif %}
+</div>
+{% endif %}

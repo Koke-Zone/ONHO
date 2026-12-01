@@ -1,0 +1,44 @@
+{% extends "layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% block main %}
+<div class="container">
+  <h1 class="mt-4" style="font-size:clamp(2rem,4vw,2.8rem)">Checkout</h1>
+  <form class="cart-layout" method="post" action="/checkout">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div>
+      <div class="card">
+        <h3>1. Your details</h3>
+        <div class="fgrid mt-2">
+          <label class="f">Name<input type="text" value="{{ customer.first_name }} {{ customer.last_name }}" disabled></label>
+          <label class="f">Email<input type="email" value="{{ customer.email }}" disabled></label>
+          <label class="f full">Mobile number <span class="hint">for booking confirmations and pickup texts</span><input type="tel" name="phone" value="{{ customer.phone }}" placeholder="(212) 555-1234" autocomplete="tel"></label>
+        </div>
+      </div>
+      {% if hasProducts %}
+      <div class="card mt-2">
+        <h3>2. Pickup or delivery</h3>
+        <div class="choice-grid mt-2" style="grid-template-columns:1fr 1fr">
+          <label class="choice"><input type="radio" name="fulfillment" value="pickup" checked><span>Pickup at 245 8th Ave — free</span></label>
+          <label class="choice"><input type="radio" name="fulfillment" value="delivery"><span>Delivery — we’ll quote courier/shipping</span></label>
+        </div>
+        <label class="f mt-2">Delivery address (if delivering)<input type="text" name="address" autocomplete="street-address"></label>
+      </div>
+      {% endif %}
+      <div class="card mt-2">
+        <h3>{{ '3' if hasProducts else '2' }}. Notes</h3>
+        <label class="f mt-2">Anything we should know? <span class="hint">Optional</span><textarea name="notes" rows="3"></textarea></label>
+        <label class="check mt-2"><input type="checkbox" name="agree" value="on" required> I agree to the <a href="/spaces-policy" target="_blank">Spaces Policy</a>, <a href="/return-policy" target="_blank">Returns Policy</a> and <a href="/privacy-policy" target="_blank">Privacy Policy</a>.</label>
+      </div>
+    </div>
+    <aside class="card summary">
+      <h3>Order Summary</h3>
+      {% for l in priced.lines %}<div class="row small"><span>{{ l.name }}{% if l.qty > 1 %} × {{ l.qty }}{% endif %}</span><span>{{ l.line_total | money }}</span></div>{% endfor %}
+      <div class="row" style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px"><span>Subtotal</span><span>{{ priced.subtotal | money }}</span></div>
+      <div class="row"><span>Tax</span><span>{{ priced.tax | money }}</span></div>
+      <div class="row total"><span>Total</span><span>{{ priced.total | money }}</span></div>
+      <button class="btn btn-primary btn-lg btn-block mt-2" type="submit">Continue to Payment →</button>
+      <div class="secure">{{ icon('lock') }} Payments are processed securely{% if not demoMode %} by Stripe{% endif %}.</div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

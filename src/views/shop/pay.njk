@@ -1,0 +1,20 @@
+{% extends "layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% block main %}
+<div class="container" style="max-width:760px">
+  <h1 class="mt-4" style="font-size:2.2rem">Secure Payment</h1>
+  <div class="demo-banner mt-2">Demo payment mode — no real card is charged. Use <strong>4242 4242 4242 4242</strong> (any future date, any CVC). <strong>4000 0000 0000 0002</strong> simulates a decline. Add your Stripe keys to take live payments.</div>
+  {% if cancelled %}<div class="callout warn mt-2">{{ icon('alert') }}<span>Payment was cancelled — you can try again.</span></div>{% endif %}
+  <div class="card mt-3">
+    <div class="flex between"><span class="muted">Order {{ order.number }}</span><strong style="font-size:1.4rem">{{ order.total | money }}</strong></div>
+    <ul class="small muted" style="padding-left:1.1em">{% for i in items %}<li>{{ i.name }}{% if i.qty > 1 %} × {{ i.qty }}{% endif %} — {{ i.line_total | money }}</li>{% endfor %}</ul>
+    <form method="post" class="fgrid mt-2" autocomplete="off">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="f full">Card number<input type="text" name="card" inputmode="numeric" value="4242 4242 4242 4242" required></label>
+      <label class="f">Expiry<input type="text" name="exp" placeholder="MM / YY" value="12 / 29"></label>
+      <label class="f">CVC<input type="text" name="cvc" placeholder="123" value="123"></label>
+      <div class="full"><button class="btn btn-primary btn-lg btn-block" type="submit">{{ icon('lock') }} Pay {{ order.total | money }}</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

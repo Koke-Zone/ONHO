@@ -1,0 +1,23 @@
+{% from "partials/icons.njk" import icon %}
+{% if b.reviews and b.reviews.length %}
+<section class="section">
+  <div class="container">
+    <div class="reviews-top">
+      <div class="section-head mb-0"><span class="eyebrow">Reviews</span><h2>{{ d.title }}</h2>{% if d.intro %}<p>{{ d.intro }}</p>{% endif %}</div>
+      <a class="rating-badge" href="{{ site.review_url }}" target="_blank" rel="noopener" style="text-decoration:none">
+        <span class="score">{{ b.summary.avg }}</span>
+        <span><span class="stars" aria-label="{{ b.summary.avg }} out of 5">★★★★★</span><br><span class="small muted">Google reviews · Write a review →</span></span>
+      </a>
+    </div>
+    <div class="reviews-rail" tabindex="0" aria-label="Customer reviews">
+      {% for r in b.reviews %}
+      <article class="review">
+        <span class="stars" aria-label="{{ r.rating }} stars">{{ r.rating | stars }}</span>
+        <blockquote>{{ r.text }}</blockquote>
+        <footer><span class="avatar">{{ r.author | initials }}</span><span><span class="who">{{ r.author }}</span><br><span class="src">{{ r.source }}{% if r.review_date %} · {{ r.review_date | date('LLL yyyy') }}{% endif %}</span></span></footer>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

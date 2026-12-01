@@ -1,0 +1,9 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/macros.njk" import chip %}
+{% from "partials/icons.njk" import icon %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Orders</span><h1>My Orders</h1></div></div>
+<div class="panel">{% if orders.length %}<div class="table-wrap"><table class="t"><thead><tr><th>Order</th><th>Date</th><th>Fulfilment</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>
+{% for o in orders %}<tr><td><a href="/account/orders/{{ o.number }}"><strong>{{ o.number }}</strong></a></td><td>{{ o.created_at | date }}</td><td>{{ o.fulfillment | titleCase }}</td><td>{{ chip(o.status) }}{% if o.status == 'pending_payment' %} <a class="small" href="/checkout/pay/{{ o.number }}">Pay now</a>{% endif %}</td><td style="text-align:right">{{ o.total | money }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">{{ icon('receipt') }}<p>No orders yet.</p><a class="btn btn-primary btn-sm" href="/office">Shop supplies</a></div>{% endif %}</div>
+{% endblock %}

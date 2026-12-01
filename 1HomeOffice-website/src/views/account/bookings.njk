@@ -1,0 +1,14 @@
+{% extends "account/_layout.njk" %}
+{% from "partials/icons.njk" import icon %}
+{% block portal %}
+<div class="portal-head"><div><span class="eyebrow">Bookings</span><h1>My Bookings</h1></div><div class="btn-row"><a class="btn btn-ghost" href="/account/events/new">Plan an Event</a><a class="btn btn-primary" href="/account/book">{{ icon('plus') }} New Booking</a></div></div>
+<div class="portal-tabs">
+  <a class="pill {% if tab == 'upcoming' %}on{% endif %}" href="?tab=upcoming">Upcoming{% if counts.upcoming %} ({{ counts.upcoming }}){% endif %}</a>
+  <a class="pill {% if tab == 'past' %}on{% endif %}" href="?tab=past">Past</a>
+  <a class="pill {% if tab == 'cancelled' %}on{% endif %}" href="?tab=cancelled">Cancelled</a>
+</div>
+<div class="panel">
+  {% if bookings.length %}<div class="blist">{% for bk in bookings %}{% include "account/_bitem.njk" %}{% endfor %}</div>
+  {% else %}<div class="empty">{{ icon('calendar') }}<p>{{ {'upcoming':'Nothing booked yet.','past':'No past bookings.','cancelled':'No cancelled bookings.'}[tab] }}</p>{% if tab == 'upcoming' %}<a class="btn btn-primary btn-sm" href="/account/book">Book a space</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

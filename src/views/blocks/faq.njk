@@ -1,0 +1,13 @@
+<section class="section tone-cream">
+  <div class="container">
+    <div class="section-head center">{% if d.title %}<span class="eyebrow">FAQ</span><h2>{{ d.title }}</h2>{% endif %}{% if d.intro %}<p>{{ d.intro }}</p>{% endif %}</div>
+    <div class="faq" itemscope itemtype="https://schema.org/FAQPage">
+      {% for q in d.items %}
+      <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question" {% if loop.first %}open{% endif %}>
+        <summary itemprop="name">{{ q.q }}</summary>
+        <div class="answer prose" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><div itemprop="text">{{ q.a | md }}</div></div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>

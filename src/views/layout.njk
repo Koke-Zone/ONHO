@@ -1,0 +1,143 @@
+{% from "partials/icons.njk" import icon %}
+{% from "partials/macros.njk" import media, chip %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or site.name }}{% if title and '1HomeOffice' not in title %} | {{ site.name }}{% endif %}</title>
+  {% if meta_description %}<meta name="description" content="{{ meta_description }}">{% endif %}
+  <meta property="og:title" content="{{ title or site.name }}">
+  {% if meta_description %}<meta property="og:description" content="{{ meta_description }}">{% endif %}
+  {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="{{ appUrl }}{{ path }}">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/early.js"></script>
+  <style>:root{--brand:{{ brand.primary or '#F7980D' }};--brand-dark:{{ brand.primary_dark or '#C97A06' }};--grey:{{ brand.grey or '#919497' }};--ink:{{ brand.ink or '#1E1F22' }};--cream:{{ brand.cream or '#FBF6EE' }};--sand:{{ brand.sand or '#F3EBDF' }}}</style>
+  <script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"LocalBusiness","name":site.name,"telephone":site.phone,"email":site.email,"address":{"@type":"PostalAddress","streetAddress":"245 8th Avenue","addressLocality":"New York","addressRegion":"NY","postalCode":"10011","addressCountry":"US"},"url":appUrl,"foundingDate":site.established,"sameAs":[site.social.instagram, site.social.facebook, site.social.linkedin, site.social.youtube]} | json }}</script>
+  {% if settings.integrations and settings.integrations.google_analytics_id %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ settings.integrations.google_analytics_id }}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ settings.integrations.google_analytics_id }}');</script>
+  {% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% set ann = settings.announcements or [] %}
+{% if ann.length %}
+<div class="announce" data-announce>
+  <div class="container">
+    {% if ann.length > 1 %}<button type="button" data-ann-prev aria-label="Previous message">‹</button>{% endif %}
+    <div class="announce-track" aria-live="polite">
+      {% for a in ann %}<a class="announce-item {% if loop.first %}on{% endif %}" href="{{ a.url or '#' }}">{{ a.text }}</a>{% endfor %}
+    </div>
+    {% if ann.length > 1 %}<button type="button" data-ann-next aria-label="Next message">›</button>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href="/" aria-label="{{ site.name }} home">
+      {% if brand.logo_url %}<img src="{{ brand.logo_url }}" alt="{{ site.name }}" width="156" height="40" data-fb="wordmark">{% else %}<span class="wordmark"><b>1</b>HOME OFFICE</span>{% endif %}
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        {% for item in menus.header %}
+        <li>
+          <a class="top {% if (item.url == '/' and path == '/') or (item.url != '/' and path.indexOf(item.url) == 0) %}active{% endif %}" href="{{ item.url }}">{{ item.label }}{% if item.children and item.children.length %} {{ icon('chev', 'caret') }}{% endif %}</a>
+          {% if item.children and item.children.length %}
+          <ul class="dropdown">{% for c in item.children %}<li><a href="{{ c.url }}">{{ c.label }}</a></li>{% endfor %}</ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a class="header-phone" href="{{ site.phone_href }}">{{ site.phone }}</a>
+      <a class="icon-btn" href="{{ '/account' if customer else '/login' }}" aria-label="{{ 'My account' if customer else 'Sign in' }}">{{ icon('user') }}{% if unread %}<span class="count">{{ unread }}</span>{% endif %}</a>
+      <a class="icon-btn" href="/cart" aria-label="Cart, {{ cartCount }} items">{{ icon('cart') }}{% if cartCount %}<span class="count" data-cart-count>{{ cartCount }}</span>{% endif %}</a>
+      <a class="btn btn-primary btn-sm header-cta" href="{{ '/account/book' if customer else '/plans/daypass' }}">Book a Space</a>
+      <button class="icon-btn menu-toggle" type="button" data-drawer-open aria-label="Open menu" aria-expanded="false">{{ icon('menu') }}</button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" data-drawer aria-hidden="true">
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <div class="drawer-panel" role="dialog" aria-label="Menu">
+    <button class="icon-btn close" type="button" data-drawer-close aria-label="Close menu">{{ icon('close') }}</button>
+    <nav>
+      {% for item in menus.header %}
+        {% if item.children and item.children.length %}
+        <details><summary>{{ item.label }}</summary>{% for c in item.children %}<a href="{{ c.url }}">{{ c.label }}</a>{% endfor %}</details>
+        {% else %}<a class="m-link" href="{{ item.url }}">{{ item.label }}</a>{% endif %}
+      {% endfor %}
+    </nav>
+    <div class="drawer-ctas">
+      <a class="btn btn-primary" href="{{ '/account/book' if customer else '/plans/daypass' }}">Book a Space</a>
+      <a class="btn btn-ghost" href="{{ '/account' if customer else '/login' }}">{{ 'My Account' if customer else 'Sign In / Register' }}</a>
+      <a class="btn btn-ghost" href="{{ site.phone_href }}">{{ icon('phone') }} {{ site.phone }}</a>
+    </div>
+  </div>
+</div>
+
+{% if flash.length %}
+<div class="flash-wrap" role="status">
+  {% for f in flash %}<div class="flash {{ f.type }}"><span>{{ f.msg }}</span><button type="button" aria-label="Dismiss" data-dismiss>×</button></div>{% endfor %}
+</div>
+{% endif %}
+
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+
+{% block footer %}
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="brand-col">
+        {% if brand.footer_logo_url %}<img src="{{ brand.footer_logo_url }}" alt="{{ site.name }}" height="44" style="height:44px;width:auto" loading="lazy" data-fb="hide">{% endif %}
+        <p class="tagline">Be Calm. <span>Be Focused.</span></p>
+        <p>{{ site.footer_blurb }}</p>
+        <div class="socials">
+          {% for k, v in site.social %}{% if v %}<a href="{{ v }}" target="_blank" rel="noopener" aria-label="{{ k | titleCase }}">{{ icon(k) }}</a>{% endif %}{% endfor %}
+        </div>
+      </div>
+      <div><h4>Services</h4><ul>{% for l in menus.footer_service %}<li><a href="{{ l.url }}">{{ l.label }}</a></li>{% endfor %}</ul></div>
+      <div><h4>Information</h4><ul>{% for l in menus.footer_info %}<li><a href="{{ l.url }}">{{ l.label }}</a></li>{% endfor %}</ul></div>
+      <div>
+        <h4>Get In Touch</h4>
+        <ul>
+          <li><a href="{{ site.maps_url }}" target="_blank" rel="noopener">{{ site.address }}</a></li>
+          <li><a href="{{ site.phone_href }}">{{ site.phone }}</a></li>
+          <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+        </ul>
+        <h4 class="mt-3">Stay Connected</h4>
+        <p class="small">{{ site.newsletter_text }}</p>
+        <form class="newsletter" method="post" action="/newsletter">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <label class="sr-only" for="nl-email">Email</label>
+          <input id="nl-email" type="email" name="email" placeholder="Your email" required>
+          <button class="btn btn-primary btn-sm" type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {{ now() | date('yyyy') }} {{ site.name }}. All rights reserved. Established {{ site.established }}.</span>
+      {% if brand.payment_icons_url %}<img src="{{ brand.payment_icons_url }}" alt="Accepted payment methods" loading="lazy" data-fb="hide">{% endif %}
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+{% if site.whatsapp and not adminArea %}<a class="wa-float" href="{{ site.whatsapp }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{{ icon('whatsapp') }}</a>{% endif %}
+<script>window.ONHO={csrf:"{{ csrf }}"};</script>
+<script src="/js/site.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

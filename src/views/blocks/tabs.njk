@@ -1,0 +1,15 @@
+{% from "partials/macros.njk" import media %}
+<section class="section">
+  <div class="container" data-tabs>
+    {% set headClass = '' %}{% include "blocks/_head.njk" %}
+    <div class="tabs-nav" role="tablist">{% for t in d.items %}<button type="button" role="tab" id="tab-{{ b.id }}-{{ loop.index }}" aria-controls="panel-{{ b.id }}-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ t.label }}</button>{% endfor %}</div>
+    {% for t in d.items %}
+    <div class="tab-panel" role="tabpanel" id="panel-{{ b.id }}-{{ loop.index }}" aria-labelledby="tab-{{ b.id }}-{{ loop.index }}" {% if not loop.first %}hidden{% endif %}>
+      <div class="{{ 'tab-grid' if t.image else 'narrow' }}" {% if not t.image %}style="margin:0"{% endif %}>
+        <div class="prose">{% if t.title and t.title != t.label %}<h3>{{ t.title }}</h3>{% endif %}{{ t.body | md }}{% if t.link_label %}<p><a class="link-arrow" href="{{ t.link_url }}">{{ t.link_label }} →</a></p>{% endif %}</div>
+        {% if t.image %}<div class="media">{{ media(t.image, t.title) }}</div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>

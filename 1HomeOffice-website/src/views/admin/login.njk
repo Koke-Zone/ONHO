@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff Sign In · 1HomeOffice</title><meta name="robots" content="noindex">
+<link rel="preload" href="/fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"></head>
+<body><div class="login-wrap"><div class="login-card">
+  <div class="logo mb-3"><span class="wordmark"><b>1</b>HOME OFFICE</span></div>
+  <h1 style="font-size:1.6rem">Staff sign in</h1><p class="muted">Admin portal for bookings, orders, mailboxes and website content.</p>
+  {% for f in flash %}<div class="callout {{ 'warn' if f.type == 'error' else 'ok' }} mb-2">{{ f.msg }}</div>{% endfor %}
+  <form method="post" action="/admin/login" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+    <label class="f">Email<input type="email" name="email" required autofocus autocomplete="username"></label>
+    <label class="f">Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">Sign In</button></form>
+  <p class="small muted mt-2"><a href="/">← Back to website</a></p>
+</div></div></body></html>

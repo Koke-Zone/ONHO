@@ -1,0 +1,13 @@
+{% extends "auth/_shell.njk" %}
+{% block form %}
+<h2 style="font-size:1.7rem">Welcome back</h2>
+<p class="muted">Sign in to book spaces and manage your account.</p>
+<form method="post" action="/login" class="stack mt-2">
+  <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+  <label class="f">Email<input type="email" name="email" required autocomplete="email" autofocus></label>
+  <label class="f">Password<input type="password" name="password" required autocomplete="current-password"></label>
+  <div class="flex between"><a class="small" href="/forgot">Forgot password?</a></div>
+  <button class="btn btn-primary btn-lg btn-block" type="submit">Sign In</button>
+</form>
+<p class="center small mt-3">New to 1HomeOffice? <a href="/register{{ '?next=' + next if next }}"><strong>Create a free account</strong></a></p>
+{% endblock %}

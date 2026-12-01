@@ -1,0 +1,54 @@
+{% extends "layout.njk" %}
+{% from "partials/macros.njk" import media, productCard %}
+{% from "partials/icons.njk" import icon %}
+{% block main %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/office">Office Retail</a>{% if category %}<span>/</span><a href="/office/{{ category.slug }}">{{ category.name }}</a>{% endif %}<span>/</span>{{ product.name }}</nav>
+  <div class="pdp">
+    <div class="gallery" data-gallery>
+      <div class="main">{{ media(product.images[0], product.name, '', true) }}</div>
+      {% if product.images.length > 1 %}<div class="thumbs">{% for im in product.images %}<button type="button" class="{% if loop.first %}on{% endif %}" data-src="{{ im }}" aria-label="Show image {{ loop.index }}">{{ media(im, '') }}</button>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="buybox">
+      <span class="sku">SKU {{ product.sku }}</span>
+      <h1>{{ product.name }}</h1>
+      <div class="price">{{ product.price | money }}{% if product.compare_at_price %} <small class="muted" style="text-decoration:line-through;font-size:1rem">{{ product.compare_at_price | money }}</small>{% endif %}</div>
+      {% if product.pickup_available %}<span class="stock">In stock for pickup in Chelsea</span>{% endif %}
+      {% if product.short_description %}<p class="mt-2">{{ product.short_description }}</p>{% endif %}
+      {% if product.key_features and product.type != 'print' %}<div class="prose small mt-2">{{ product.key_features | md }}</div>{% endif %}
+      <form method="post" action="/cart/add" class="mt-3" data-add-to-cart data-pdp-form>
+        <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="type" value="product"><input type="hidden" name="id" value="{{ product.id }}">
+        {% for o in product.options %}
+        <div class="f mb-2">{{ 'Pick your favorite one' if o.name == 'Design' else o.name }}{% if o.required %} *{% endif %}
+          <div class="choice-grid">{% for v in o.values %}<label class="choice {% if v.image %}img{% endif %}"><input type="radio" name="options[{{ o.name }}]" value="{{ v.label }}" {% if o.required %}required{% endif %}><span>{% if v.image %}<img src="{{ v.image }}" alt="" loading="lazy" data-fb="missing">{% endif %}{{ v.label }}{% if v.price_delta %} (+{{ v.price_delta | money }}){% endif %}</span></label>{% endfor %}</div>
+        </div>
+        {% endfor %}
+        {% if product.requires_upload %}
+        <input type="hidden" name="file_url"><input type="hidden" name="file_name">
+        <label class="dropzone" data-dropzone data-photo>
+          <input type="file" accept=".jpg,.jpeg,.png{{ ',.pdf' if product.type == 'copy' }}" hidden data-file>
+          {{ icon('upload') }}<strong data-dz-title>Upload your photo</strong><span class="small muted" data-dz-sub>{{ product.upload_hint or 'JPG or PNG · Max size: 9MB' }}</span>
+        </label>
+        {% endif %}
+        <div class="buy-row">
+          <div class="qty"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><input type="number" name="qty" value="1" min="1" max="999" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase quantity">+</button></div>
+          <button class="btn btn-primary btn-lg" type="submit">Add to Cart</button>
+        </div>
+      </form>
+      <div class="pickup-note">{{ icon('pin') }}<span><strong>Pickup in store — free.</strong> 245 8th Ave, New York, NY 10011 · <a href="{{ site.directions_url }}" target="_blank" rel="noopener">Get directions</a>. Need it packed and shipped? <a href="/pack-ship">We can do that too.</a></span></div>
+    </div>
+  </div>
+</div>
+<div class="trust"><div class="trust-track">{% for r in [1,2] %}{% for l in ['Quality You Can Trust','Local NYC Experts','All-In-One Convenience','Established Since 1990','Dedicated Client Support'] %}<div class="trust-item" {% if r == 2 %}aria-hidden="true"{% endif %}><span class="dot">✓</span>{{ l }}</div>{% endfor %}{% endfor %}</div></div>
+<section class="section"><div class="container pdp-tabs" data-tabs>
+  <div class="tabs-nav" role="tablist">{% for t in tabs %}<button type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="pdp-{{ loop.index }}">{{ t[0] }}</button>{% endfor %}</div>
+  {% for t in tabs %}<div class="tab-panel prose" role="tabpanel" id="pdp-{{ loop.index }}" style="max-width:820px" {% if not loop.first %}hidden{% endif %}>{{ t[1] | md }}</div>{% endfor %}
+</div></section>
+{% if related.length %}
+<section class="section tone-cream"><div class="container"><div class="section-head"><h2>More {{ category.name }}</h2></div><div class="rail">{% for p in related %}{{ productCard(p) }}{% endfor %}</div></div></section>
+{% endif %}
+{% if product.faq.length %}
+<section class="section"><div class="container"><div class="section-head center"><span class="eyebrow">FAQ</span><h2>Frequently Asked Questions</h2></div>
+<div class="faq">{% for q in product.faq %}<details {% if loop.first %}open{% endif %}><summary>{{ q.q }}</summary><div class="answer prose">{{ q.a | md }}</div></details>{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}

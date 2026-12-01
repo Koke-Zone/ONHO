@@ -1,0 +1,23 @@
+{% extends "admin/_layout.njk" %}
+{% block body %}
+<div class="a-head"><div><h1>Mailboxes</h1><p>Activate new boxes, log incoming mail and track renewals.</p></div></div>
+<div class="a-grid a-g12">
+  <div class="a-card" id="log"><h2>Log incoming item <small>customer is emailed + texted instantly</small></h2>
+    <form method="post" action="/admin/mailboxes/log-item" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="f">Mailbox # *<input type="text" name="mailbox_number" required inputmode="numeric" autofocus></label>
+      <div class="fgrid"><label class="f">Type<select name="item_type"><option value="package">Package</option><option value="letter">Letter</option><option value="large_package">Large package</option></select></label>
+      <label class="f">Carrier<select name="carrier"><option>USPS</option><option>UPS</option><option>FedEx</option><option>DHL</option><option>Amazon</option><option value="">Other</option></select></label></div>
+      <label class="f">Tracking # <span class="hint">optional</span><input type="text" name="tracking"></label>
+      <label class="check"><input type="checkbox" name="notify" value="off"> Don’t notify the customer</label>
+      <button class="btn btn-primary">Log &amp; notify</button></form></div>
+  <div class="a-card"><h2>Waiting for pickup <small>{{ waiting.length }}</small></h2>
+    <table class="a-t"><tbody>{% for m in waiting %}<tr><td><strong>#{{ m.mailbox_number }}</strong></td><td>{{ m.first_name }} {{ m.last_name }}</td><td class="small">{{ m.item_type | replace('_',' ') }} · {{ m.carrier }}<br><span class="muted">{{ m.tracking }}</span></td><td class="small muted">{{ m.received_at | ago }}</td>
+      <td style="text-align:right"><form method="post" action="/admin/mailboxes/items/{{ m.id }}/picked-up" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn btn-ok btn-xs">Picked up</button></form></td></tr>{% else %}<tr><td class="muted">Shelves are clear.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+<div class="a-tabs mt-3">{% for s, l in {'':'All','pending_setup':'Needs setup','active':'Active','expired':'Expired','cancelled':'Cancelled'} %}<a class="{% if f.status == s %}on{% endif %}" href="?status={{ s }}">{{ l }}</a>{% endfor %}</div>
+<form class="a-filters"><input type="hidden" name="status" value="{{ f.status }}"><input type="search" name="q" value="{{ f.q }}" placeholder="Box #, name, company or email"><button class="btn btn-dark btn-sm">Search</button></form>
+<div class="a-card" style="padding:0;overflow-x:auto"><table class="a-t"><thead><tr><th>Box</th><th>Customer</th><th>Type</th><th>Plan</th><th>Term</th><th>Waiting</th><th>Status</th></tr></thead><tbody>
+{% for s in rows %}<tr><td><a href="/admin/mailboxes/{{ s.id }}">{{ '#' + s.mailbox_number if s.mailbox_number else 'Assign →' }}</a></td><td>{{ s.first_name }} {{ s.last_name }}{% if s.business_name %}<div class="small muted">{{ s.business_name }}</div>{% endif %}</td><td>{{ s.kind | titleCase }}</td><td class="small">{{ s.plan_name }}</td>
+<td class="small">{{ s.start_date | date('LLL d, yyyy') }} → {{ s.end_date | date('LLL d, yyyy') }}{% if s.status == 'active' %}<br><span class="{{ 'chip pending' if s.days_left <= 14 else 'muted' }}">{{ s.days_left }} days left</span>{% endif %}</td><td>{{ s.waiting }}</td><td>{{ chip(s.status) }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted" style="padding:24px">No mailboxes.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
